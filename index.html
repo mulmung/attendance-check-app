@@ -693,11 +693,29 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
   <script>
     const STORAGE_KEY = 'mobile_attendance_app_v2';
     const LEGACY_STORAGE_KEY = 'mobile_attendance_app_v1';
+    const FIREBASE_COLLECTION = 'sharedAttendance';
+    const FIREBASE_DOC_ID = 'main';
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-AohiWs689VcRo8nHBWZwQyYsreqmJjw",
+      authDomain: "attendance-check-app-576d1.firebaseapp.com",
+      projectId: "attendance-check-app-576d1",
+      storageBucket: "attendance-check-app-576d1.firebasestorage.app",
+      messagingSenderId: "459241817469",
+      appId: "1:459241817469:web:55da900040d0ad442a7814"
+    };
+
     let storageWarningShown = false;
-    const state = loadState();
+    let cloudReady = false;
+    let applyingRemote = false;
+    let cloudSaveTimer = null;
+    let db = null;
+    let state = loadState();
     const foldedGrades = { roster: {}, attendance: {} };
 
     const pageMeta = {
@@ -735,7 +753,6 @@
         const data = JSON.stringify(state);
         localStorage.setItem(STORAGE_KEY, data);
         localStorage.setItem(LEGACY_STORAGE_KEY, data);
-        return true;
       } catch (e) {
         if (!storageWarningShown) {
           storageWarningShown = true;
@@ -743,6 +760,80 @@
         }
         return false;
       }
+
+      if (cloudReady && !applyingRemote) {
+        scheduleCloudSave();
+      }
+      return true;
+    }
+
+    function saveLocalOnly() {
+      try {
+        const data = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, data);
+        localStorage.setItem(LEGACY_STORAGE_KEY, data);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getCloudDocRef() {
+      return db.collection(FIREBASE_COLLECTION).doc(FIREBASE_DOC_ID);
+    }
+
+    function scheduleCloudSave() {
+      if (!db) return;
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(saveCloudNow, 350);
+    }
+
+    function saveCloudNow() {
+      if (!db || applyingRemote) return;
+      const payload = cleanState(state);
+      getCloudDocRef().set({
+        students: payload.students,
+        attendance: payload.attendance,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }).catch(() => {
+        showToast('클라우드 저장에 실패했습니다. 인터넷 연결을 확인해 주세요.');
+      });
+    }
+
+    function initFirebaseCloud() {
+      if (!window.firebase) {
+        showToast('Firebase SDK를 불러오지 못했습니다. 로컬 저장으로만 작동합니다.');
+        return;
+      }
+
+      try {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+      } catch (e) {
+        showToast('Firebase 연결을 확인해 주세요.');
+        return;
+      }
+
+      const localBeforeCloud = cleanState(state);
+      getCloudDocRef().onSnapshot((doc) => {
+        applyingRemote = true;
+        try {
+          if (doc.exists) {
+            state = cleanState(doc.data());
+            saveLocalOnly();
+            renderAll();
+            if (!cloudReady) showToast('공유 출석부를 불러왔습니다.');
+          } else if (!cloudReady && (localBeforeCloud.students.length || Object.keys(localBeforeCloud.attendance).length)) {
+            state = localBeforeCloud;
+            saveCloudNow();
+          }
+          cloudReady = true;
+        } finally {
+          applyingRemote = false;
+        }
+      }, () => {
+        showToast('공유 출석부 연결에 실패했습니다.');
+      });
     }
 
     function showToast(message) {
@@ -1126,6 +1217,7 @@
 
     initSelectors();
     renderAll();
+    initFirebaseCloud();
   </script>
 </body>
 </html>
