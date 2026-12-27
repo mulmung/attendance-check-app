@@ -30,8 +30,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .add{height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;gap:4px}
 .search{margin:16px 0;height:48px;padding:0 14px;border-radius:14px;background:var(--fill);color:var(--sub);display:flex;align-items:center;gap:10px}
 .search input{flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;font-size:16px;color:var(--ink)}
-.pills{position:relative;margin:0 20px;padding:4px;border-radius:14px;background:var(--fill);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:none}
-.pills i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:11px;background:#fff;box-shadow:0 1px 4px rgba(17,24,39,.14);transition:transform .3s cubic-bezier(.3,1.25,.5,1)}
+.pills{--n:4;position:relative;margin:0 20px;padding:4px;border-radius:14px;background:var(--fill);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));flex:none}
+.pills i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));border-radius:11px;background:#fff;box-shadow:0 1px 4px rgba(17,24,39,.14);transition:transform .3s cubic-bezier(.3,1.25,.5,1)}
 .pills button{position:relative;height:44px;font-size:15px;font-weight:600;color:var(--sub)}
 .pills button[aria-pressed=true]{color:var(--ink)}
 .bar{padding:10px 20px 0;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--sub)}
@@ -73,7 +73,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .tabs button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
 .tabs svg{stroke-width:2}
 .tabs [aria-pressed=true]{color:var(--blue)}.tabs [aria-pressed=true] svg{fill:currentColor}.tabs [aria-pressed=true] .tick{stroke:#fff}
-.snack{position:absolute;left:20px;right:20px;bottom:calc(90px + env(safe-area-inset-bottom));min-height:52px;padding:0 4px 0 18px;border-radius:14px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:500;z-index:5}
+.snack{position:absolute;left:20px;right:20px;bottom:calc(90px + env(safe-area-inset-bottom));min-height:52px;padding:0 4px 0 18px;border-radius:14px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:500;z-index:9}
 .snack button{height:44px;padding:0 14px;color:#93C5FD;font-size:15px;font-weight:600;flex:none}
 .dim{position:absolute;inset:0;width:100%;background:rgba(17,24,39,.42);z-index:10}.dim:active{transform:none}
 .sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow:auto;padding:10px 20px calc(28px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#fff;z-index:11;animation:up .24s ease-out}
@@ -90,6 +90,35 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .cta{width:100%;height:54px;border-radius:16px;background:var(--fill);font-size:17px;font-weight:600}
 .cta.go{background:var(--blue);color:#fff}.cta.off{background:var(--line);color:var(--sub)}.cta.del{color:#B91C1C}.cta.sure{background:#DC2626;color:#fff}
 .dots{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:20px 0 24px}.dots i{height:32px;border-radius:10px;background:var(--line)}.dots i.on{background:var(--blue)}
+.seg{display:flex;padding:3px;border-radius:14px;background:var(--fill);overflow-x:auto;scrollbar-width:none;flex:none;max-width:200px}
+.seg.wide{max-width:none}.seg.wide button{flex:1}
+.seg button{flex:none;min-width:64px;height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--sub)}
+.seg [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(17,24,39,.14)}
+.start{margin:16px 0 0;width:100%;min-height:80px;padding:12px 18px;border-radius:18px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:space-between;text-align:left}
+.start b{display:block;font-size:18px;letter-spacing:-.4px}.start span span{display:block;margin-top:3px;font-size:14px;color:#DBEAFE}
+.tip{margin-top:4px;padding:12px 14px;border-radius:14px;background:#FEF3C7;color:#78350F;font-size:14px;line-height:1.5}
+.undo-year{margin-top:12px;width:100%;height:48px;color:#B91C1C;font-size:15px;font-weight:600}
+.flow{position:absolute;inset:0;z-index:8;background:#fff;display:flex;flex-direction:column}
+.f-head{padding:16px 20px 0}.f-nav{height:44px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;color:var(--sub)}
+.f-nav button{width:44px;height:44px;margin-left:-12px;color:var(--ink)}.f-nav span:last-child{width:32px;text-align:right}
+.f-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.f-bars i{height:5px;border-radius:3px;background:var(--line)}.f-bars i.on{background:var(--blue)}
+.f-head h1{margin-top:20px;font-size:28px;letter-spacing:-1px;line-height:1.3}.f-head p{margin:4px 0 0;font-size:15px;line-height:1.6;color:var(--sub)}
+.f-body{flex:1;min-height:0;overflow-y:auto;padding:12px 20px 24px}
+.f-foot{padding:12px 20px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.move{border-bottom:1px solid var(--line)}.move>button{width:100%;height:76px;display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700}
+.move .from{color:var(--mute);font-weight:500}.move .n{margin-left:auto;font-size:16px;font-weight:500;color:var(--sub)}.move [aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.move .grid{padding-bottom:18px}
+.tile{min-height:56px;padding:5px 4px;border:1px solid #D9DDE3;border-radius:14px;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.tile small{display:block;font-size:12px;font-weight:500;color:var(--mute)}.tile.in{background:var(--tint);border-color:var(--tint);color:var(--blue)}.tile.in small{color:var(--blue)}
+.tile.out{background:var(--fill);border-color:var(--fill);color:var(--mute);text-decoration:line-through}
+.names{flex:1;min-height:180px;width:100%;resize:none;padding:16px;border:1px solid #D1D5DB;border-radius:16px;font-family:inherit;font-size:17px;line-height:1.8;color:var(--ink)}
+.chips{margin:12px -20px 0;padding:0 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips button{flex:none;min-width:72px;height:60px;padding:0 12px;border-radius:16px;background:var(--fill);color:#374151;font-size:16px;font-weight:700;line-height:1.3}
+.chips small{display:block;font-size:13px;font-weight:500}.chips [aria-pressed=true]{background:var(--blue);color:#fff}.chips .plus{min-width:60px;border:1px dashed #9CA3AF;background:#fff}
+.hint{padding:16px;border-radius:14px;background:#F9FAFB;color:var(--sub);font-size:15px;text-align:center}
+.rev{padding:18px 0;border-bottom:1px solid var(--line)}.rev>div{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;color:var(--sub)}.rev h2{font-size:18px;color:var(--ink)}
+.rev .cells{margin-top:12px;justify-content:flex-start;flex-wrap:wrap;gap:8px}.cells span{padding:9px 14px;border-radius:12px;background:var(--fill);font-size:15px}.cells b{font-weight:600;color:#374151}
+.warn{margin-top:8px;width:100%;height:48px;padding:0 14px;border-radius:14px;background:#FEF3C7;color:#78350F;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -101,8 +130,9 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
     <span class="track"><i id="yesBar" style="width:0"></i></span>
   </div>
   <div class="head" data-tab="roster" hidden>
-    <div class="title-row"><h1 class="title">명단 <small id="allCount"></small></h1><button class="add" data-act="openReg"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>등록</button></div>
-    <label class="search"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="q" placeholder="이름 검색" aria-label="이름 검색" autocomplete="off" /></label>
+    <div class="title-row"><h1 class="title">명단 <small id="allCount"></small></h1><div class="seg" id="years" role="group" aria-label="연도"></div></div>
+    <div id="startBox"></div>
+    <div style="display:flex;align-items:center;gap:8px"><label class="search" style="flex:1;min-width:0"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="q" placeholder="이름 검색" aria-label="이름 검색" autocomplete="off" /></label><button class="add" id="addBtn" data-act="openReg"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>등록</button></div>
   </div>
   <div class="pills" id="pills"><i></i></div>
   <div class="bar" data-tab="check"><span id="scope"></span><button class="switch" id="only" data-act="only">미출석만<i></i></button></div>
@@ -111,9 +141,11 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
   <div class="scroll list" data-tab="roster" hidden>
     <div id="view-roster"></div>
     <div class="pair"><button data-act="export">백업 만들기</button><button data-act="import">백업 불러오기</button></div>
+    <div id="undoYear"></div>
     <div class="note" id="hiddenNote"></div>
     <input id="importInput" type="file" accept="application/json,.json" hidden />
   </div>
+  <div class="flow" id="flow" hidden></div>
   <div class="snack" id="snack" role="status" hidden><span></span><button data-act="undo">되돌리기</button></div>
   <nav class="tabs">
     <button data-act="tab" data-v="check"><svg width="25" height="25" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path class="tick" d="M8.3 12.3l2.6 2.6 4.8-5.3"/></svg>출석</button>
@@ -259,8 +291,9 @@ function initFirebaseCloud() {
 }
 
 const GRADES = ['1', '2', '3'];
+const BASE = 2026, GRAD = '졸업';
 const now = new Date();
-const ui = { tab: 'check', grade: '1', only: false, y: now.getFullYear(), m: now.getMonth() + 1, w: Math.min(5, Math.ceil(now.getDate() / 7)), hkey: null, open: '1', sheet: null, sy: 0, sm: 0, rg: '1', rc: 1, pid: null, sure: false, undo: null };
+const ui = { tab: 'check', grade: '1', only: false, y: now.getFullYear(), m: now.getMonth() + 1, w: Math.min(5, Math.ceil(now.getDate() / 7)), hkey: null, open: '1', sheet: null, sy: 0, sm: 0, rg: '1', rc: 1, pid: null, sure: false, undo: null, ry: BASE, ryPicked: false, flow: null };
 const el = (id) => document.getElementById(id);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 const CHECK = '<svg width="15" height="15" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -270,10 +303,23 @@ const parse = (k) => { const x = /^(\d{4})-(\d{2})-W(\d)$/.exec(k); return x && 
 const label = (k) => { const p = parse(k); return `${p.y}년 ${p.m}월 ${p.w}주차`; };
 const idsOf = (k) => new Set(state.attendance[k] || []);
 const byText = (a, b) => String(a).localeCompare(String(b), 'ko', { numeric: true });
-const students = () => state.students.filter((s) => GRADES.includes(String(s.grade))).sort((a, b) => byText(a.grade, b.grade) || byText(a.className, b.className) || byText(a.name, b.name));
+// 2026년 학년·반은 학생의 grade/className에, 그 다음 해부터는 years[연도]에 따로 보관한다.
+const setupYears = () => { const out = new Set(); state.students.forEach((s) => Object.keys(s.years || {}).forEach((y) => out.add(Number(y)))); return [...out].filter((y) => y > BASE).sort((a, b) => a - b); };
+const effYear = (y) => setupYears().filter((x) => x <= y).pop() || BASE;
+const placeAt = (s, e) => e === BASE ? { grade: String(s.grade), className: String(s.className) } : ((s.years || {})[e] || null);
+function roster(y) {
+  const e = effYear(y);
+  return state.students.map((s) => { const p = placeAt(s, e); return p && { id: s.id, name: s.name, grade: String(p.grade), className: String(p.className || '') }; })
+    .filter((s) => s && (GRADES.includes(s.grade) || s.grade === GRAD))
+    .sort((a, b) => byText(a.grade, b.grade) || byText(a.className, b.className) || byText(a.name, b.name));
+}
+const students = (y = ui.y) => roster(y).filter((s) => s.grade !== GRAD);
+const cn = (c) => c ? c + '반' : '반 미정';
+const nextYear = () => (setupYears().pop() || BASE) + 1;
+const canStart = () => nextYear() <= now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0);
 const inGrade = (list) => ui.grade ? list.filter((s) => String(s.grade) === ui.grade) : list;
 const count = (list, set) => list.filter((s) => set.has(s.id)).length;
-const recorded = () => { const all = students(); return Object.keys(state.attendance).filter((k) => parse(k) && count(all, idsOf(k))).sort(); };
+const recorded = () => { const memo = {}; return Object.keys(state.attendance).filter((k) => { const p = parse(k); return p && count(memo[p.y] = memo[p.y] || students(p.y), idsOf(k)); }).sort(); };
 function group(list) {
   const out = new Map();
   list.forEach((s) => { const k = s.grade + '|' + s.className; if (!out.has(k)) out.set(k, []); out.get(k).push(s); });
@@ -304,12 +350,18 @@ function mark(key, ids, on) {
 }
 
 function renderAll() {
+  if (!ui.ryPicked) ui.ry = effYear(now.getFullYear());
   const all = students(), set = idsOf(curKey()), yes = count(all, set);
+  const made = ui.ry === BASE || setupYears().includes(ui.ry), withGrad = ui.tab === 'roster' && ui.ry > BASE && made;
+  if (ui.grade === GRAD && !withGrad) ui.grade = '';
+  const pillList = ['', ...GRADES, ...(withGrad ? [GRAD] : [])];
   document.querySelectorAll('[data-tab]').forEach((n) => { n.hidden = n.dataset.tab !== ui.tab; });
   document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === ui.tab));
   const q = el('q').value.trim();
-  el('pills').hidden = ui.tab === 'history' || (ui.tab === 'roster' && !!q);
-  el('pills').firstElementChild.style.transform = `translateX(${(GRADES.indexOf(ui.grade) + 1) * 100}%)`;
+  el('pills').hidden = ui.tab === 'history' || (ui.tab === 'roster' && (!!q || !made));
+  el('pills').style.setProperty('--n', pillList.length);
+  el('pills').querySelectorAll('button').forEach((b) => { b.hidden = !pillList.includes(b.dataset.v); });
+  el('pills').firstElementChild.style.transform = `translateX(${pillList.indexOf(ui.grade) * 100}%)`;
   el('pills').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === ui.grade));
 
   el('weekLabel').textContent = label(curKey());
@@ -323,31 +375,44 @@ function renderAll() {
     const n = count(list, set), full = n === list.length;
     const people = list.filter((s) => !ui.only || !set.has(s.id));
     if (!people.length) return '';
-    const name = (ui.grade ? '' : list[0].grade + '학년 ') + list[0].className + '반';
+    const name = (ui.grade ? '' : list[0].grade + '학년 ') + cn(list[0].className);
     return `<section class="cls"><div class="cls-head"><h2>${esc(name)} <span>${n}/${list.length}</span></h2><button data-act="all" data-g="${esc(list[0].grade)}" data-c="${esc(list[0].className)}">${full ? '모두 해제' : '모두 출석'}</button></div><div class="grid">${people.map((s) => `<button class="name" data-act="toggle" data-id="${esc(s.id)}" aria-pressed="${set.has(s.id)}">${set.has(s.id) ? CHECK : ''}<span>${esc(s.name)}</span></button>`).join('')}</div></section>`;
   }).join('');
   const none = !scoped.length ? '<div class="empty">등록된 이름이 없어요.<br>명단에서 먼저 등록해 주세요.</div>'
     : '<div class="empty"><svg width="52" height="52" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.3l2.8 2.8L16 9.500"/></svg>모두 출석했어요</div>';
-  setHTML(el('view-check'), cards || none);
+  const late = ui.y > BASE && effYear(ui.y) !== ui.y ? `<div class="tip">${ui.y}년 반편성 전이라 ${effYear(ui.y)}년 반으로 보여요</div>` : '';
+  setHTML(el('view-check'), late + (cards || none));
 
-  el('allCount').textContent = all.length + '명';
-  const found = q ? all.filter((s) => String(s.name).includes(q)) : scoped;
-  setHTML(el('view-roster'), group(found).map((list) => `<section><h2>${esc(list[0].grade)}학년 ${esc(list[0].className)}반 · ${list.length}명</h2>${list.map((s) => `<button class="row" data-act="person" data-id="${esc(s.id)}"><span>${esc(s.name)}</span><svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</section>`).join('') || `<div class="empty">${q ? '찾는 이름이 없어요' : '등록된 이름이 없어요'}</div>`);
-  const other = state.students.length - all.length;
+  const top = canStart() ? nextYear() : nextYear() - 1, years = [];
+  for (let y = BASE; y <= top; y++) years.push(y);
+  setHTML(el('years'), years.map((y) => `<button data-act="ry" data-v="${y}" aria-pressed="${y === ui.ry}">${y}년</button>`).join(''));
+  el('years').hidden = years.length < 2;
+  setHTML(el('startBox'), canStart() ? `<button class="start" data-act="begin"><span><b>${top}년 반편성 ${readDraft(top) ? '이어서 하기' : '시작하기'}</b><span>${top - 1}년 명단과 반은 그대로 남아요</span></span><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : '');
+  const people = made ? roster(ui.ry) : [], active = people.filter((s) => s.grade !== GRAD);
+  el('allCount').textContent = active.length + '명';
+  el('addBtn').hidden = !made;
+  const found = q ? people.filter((s) => String(s.name).includes(q)) : ui.grade ? people.filter((s) => s.grade === ui.grade) : active;
+  const head = (s) => s.grade === GRAD ? `${ui.ry - 1}년 졸업` : `${esc(s.grade)}학년 ${esc(cn(s.className))}`;
+  setHTML(el('view-roster'), group(found).map((list) => `<section><h2>${head(list[0])} · ${list.length}명</h2>${list.map((s) => `<button class="row" data-act="person" data-id="${esc(s.id)}"><span>${esc(s.name)}</span><svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</section>`).join('') || `<div class="empty">${!made ? ui.ry + '년 명단이 아직 없어요.<br>반편성을 하면 여기에 나와요.' : q ? '찾는 이름이 없어요' : '등록된 이름이 없어요'}</div>`);
+  const last = ui.ry > BASE && ui.ry === setupYears().pop(), used = last && Object.keys(state.attendance).some((k) => (parse(k) || {}).y === ui.ry && state.attendance[k].length);
+  setHTML(el('undoYear'), last ? `<div class="pair" style="padding-top:8px;grid-template-columns:1fr"><button data-act="editYear">${ui.ry}년 반편성 고치기</button></div>${used ? '' : `<button class="undo-year" data-act="resetYear">${ui.sure === 'year' ? '한 번 더 누르면 되돌려요' : ui.ry + '년 반편성 되돌리기'}</button>`}` : '');
+  const other = state.students.filter((s) => ['4', '5', '6'].includes(String(s.grade))).length;
   el('hiddenNote').textContent = other ? `1~3학년이 아닌 ${other}명은 화면에서만 숨겼어요. 기록은 그대로 있어요.` : '';
-  renderHistory(all);
+  renderHistory();
 }
 
-function renderHistory(all) {
+function renderHistory() {
   const view = el('view-history'), keys = recorded();
   if (!keys.length) return setHTML(view, '<div class="empty">아직 출석 기록이 없어요</div>');
   if (!keys.includes(ui.hkey)) ui.hkey = keys[keys.length - 1];
+  const memo = {}, of = (k) => { const y = parse(k).y; return memo[y] = memo[y] || students(y); };
+  const all = of(ui.hkey), max = Math.max(...keys.map((k) => of(k).length));
   const at = keys.indexOf(ui.hkey), set = idsOf(ui.hkey), yes = count(all, set);
-  const diff = at ? yes - count(all, idsOf(keys[at - 1])) : null;
+  const diff = at ? yes - count(of(keys[at - 1]), idsOf(keys[at - 1])) : null;
   const delta = diff === null ? `/ ${all.length}명 출석` : diff ? `직전 기록보다 ${Math.abs(diff)}명 ${diff > 0 ? '늘었어요' : '줄었어요'}` : '직전 기록과 같아요';
   const bars = keys.map((k, i) => {
-    const p = parse(k), before = i && parse(keys[i - 1]), n = count(all, idsOf(k));
-    return `<button data-act="hist" data-v="${k}" aria-pressed="${k === ui.hkey}" aria-label="${label(k)} ${n}명"><span class="col">${n}<i style="height:${Math.round(n / all.length * 122)}px"></i></span><span class="w">${p.w}주</span><span class="m">${!before || before.m !== p.m || before.y !== p.y ? p.m + '월' : ''}</span></button>`;
+    const p = parse(k), before = i && parse(keys[i - 1]), n = count(of(k), idsOf(k));
+    return `<button data-act="hist" data-v="${k}" aria-pressed="${k === ui.hkey}" aria-label="${label(k)} ${n}명"><span class="col">${n}<i style="height:${Math.round(n / max * 122)}px"></i></span><span class="w">${p.w}주</span><span class="m">${!before || before.m !== p.m || before.y !== p.y ? p.m + '월' : ''}</span></button>`;
   }).join('');
   const grades = GRADES.map((g) => {
     const list = all.filter((s) => String(s.grade) === g), n = count(list, set), open = ui.open === g, gone = list.filter((s) => !set.has(s.id));
@@ -367,34 +432,45 @@ function renderSheet() {
   if (ui.sheet === 'week') {
     html += `<div class="month"><button data-act="month" data-v="-1" aria-label="이전 달"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>${ui.sy}년 ${ui.sm}월</h2><button data-act="month" data-v="1" aria-label="다음 달"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="opts" style="grid-template-columns:repeat(5,1fr)">${[1, 2, 3, 4, 5].map((w) => `<button data-act="week" data-v="${w}" aria-pressed="${keyOf(ui.sy, ui.sm, w) === curKey()}">${w}주</button>`).join('')}</div>`;
   } else if (ui.sheet === 'reg') {
-    html += `<h2 style="margin-bottom:20px">새 이름 등록</h2><span class="lab" style="margin-bottom:8px">학년</span><div class="opts" id="rGrades" style="grid-template-columns:repeat(3,1fr)">${GRADES.map((g) => `<button data-act="rg" data-v="${g}" aria-pressed="${g === ui.rg}">${g}학년</button>`).join('')}</div><div class="title-row" style="margin:18px 0"><span class="lab">반</span><div class="step"><button data-act="rc" data-v="-1" aria-label="반 하나 줄이기">−</button><span id="rClass">${ui.rc}반</span><button data-act="rc" data-v="1" aria-label="반 하나 늘리기">+</button></div></div><label class="lab">이름<input id="rName" placeholder="홍길동" autocomplete="off" enterkeyhint="done" /></label><div class="msg" id="rMsg" role="status"></div><button class="cta off" id="rAdd" data-act="add">등록하기</button>`;
+    html += `<h2 style="margin-bottom:20px">${ui.ry > BASE ? ui.ry + '년 ' : ''}새 이름 등록</h2><span class="lab" style="margin-bottom:8px">학년</span><div class="opts" id="rGrades" style="grid-template-columns:repeat(3,1fr)">${GRADES.map((g) => `<button data-act="rg" data-v="${g}" aria-pressed="${g === ui.rg}">${g}학년</button>`).join('')}</div><div class="title-row" style="margin:18px 0"><span class="lab">반</span><div class="step"><button data-act="rc" data-v="-1" aria-label="반 하나 줄이기">−</button><span id="rClass">${ui.rc ? ui.rc + '반' : '미정'}</span><button data-act="rc" data-v="1" aria-label="반 하나 늘리기">+</button></div></div><label class="lab">이름<input id="rName" placeholder="홍길동" autocomplete="off" enterkeyhint="done" /></label><div class="msg" id="rMsg" role="status"></div><button class="cta off" id="rAdd" data-act="add">등록하기</button>`;
   } else {
-    const s = state.students.find((x) => x.id === ui.pid);
+    const s = roster(ui.ry).find((x) => x.id === ui.pid);
     if (!s) { ui.sheet = null; return renderSheet(); }
-    const last = recorded().slice(-8), on = last.map((k) => idsOf(k).has(s.id));
-    html += `<h2>${esc(s.name)}</h2><div style="margin-top:4px;font-size:15px;color:var(--sub)">${esc(s.grade)}학년 ${esc(s.className)}반${last.length ? ` · 최근 기록 ${last.length}번 중 ${on.filter(Boolean).length}번 출석` : ''}</div><div class="dots" aria-hidden="true">${on.map((v) => `<i class="${v ? 'on' : ''}"></i>`).join('')}</div><button class="cta ${ui.sure ? 'sure' : 'del'}" data-act="del">${ui.sure ? '출석 기록까지 삭제하기' : '명단에서 삭제'}</button>`;
+    const last = recorded().filter((k) => students(parse(k).y).some((x) => x.id === s.id)).slice(-8), on = last.map((k) => idsOf(k).has(s.id));
+    html += `<h2>${esc(s.name)}</h2><div style="margin-top:4px;font-size:15px;color:var(--sub)">${ui.ry}년 ${s.grade === GRAD ? GRAD : `${esc(s.grade)}학년 ${esc(cn(s.className))}`}${last.length ? ` · 최근 기록 ${last.length}번 중 ${on.filter(Boolean).length}번 출석` : ''}</div><div class="dots" aria-hidden="true">${on.map((v) => `<i class="${v ? 'on' : ''}"></i>`).join('')}</div><button class="cta ${ui.sure ? 'sure' : 'del'}" data-act="del">${onlyOut(s.id) ? (ui.sure ? '한 번 더 누르면 빼요' : ui.ry + '년 명단에서 빼기') : (ui.sure ? '모든 연도의 출석 기록까지 삭제하기' : '명단에서 삭제')}</button>`;
   }
   box.innerHTML = html;
 }
+// 다음 해 명단에서는 그 해에서만 빼고, 지난 기록은 남긴다. 그 해에만 있는 사람은 삭제한다.
+const onlyOut = (id) => ui.ry > BASE && !!state.students.find((x) => x.id === id && (GRADES.includes(String(x.grade)) || Object.keys(x.years || {}).some((y) => Number(y) !== ui.ry)));
 function openSheet(name) { ui.sheet = name; el('snack').hidden = true; renderSheet(); }
 
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const newcomer = (y, name, grade, className) => ({ id: newId(), grade: String(y), className: '신입', name, createdAt: Date.now(), years: { [y]: { grade, className } } });
 function addStudent() {
   const name = el('rName').value.trim(), msg = el('rMsg');
   if (!name) { msg.textContent = '이름을 입력해 주세요'; return; }
   if (!ready()) { msg.textContent = '출석부를 불러오는 중이에요. 잠시만요.'; return; }
-  const className = String(ui.rc);
-  if (state.students.some((s) => String(s.grade) === ui.rg && String(s.className) === className && s.name === name)) { msg.textContent = '이미 등록된 이름이에요'; return; }
-  state.students.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), grade: ui.rg, className, name, createdAt: Date.now() });
+  const className = ui.rc ? String(ui.rc) : '', y = ui.ry;
+  if (roster(y).some((s) => s.grade === ui.rg && s.className === className && s.name === name)) { msg.textContent = '이미 등록된 이름이에요'; return; }
+  state.students.push(y === BASE ? { id: newId(), grade: ui.rg, className, name, createdAt: Date.now() } : newcomer(y, name, ui.rg, className));
   saveState();
   el('rName').value = '';
   el('rAdd').className = 'cta off';
-  msg.textContent = `${ui.rg}학년 ${className}반 ${name} 등록했어요`;
+  msg.textContent = `${ui.rg}학년 ${cn(className)} ${name} 등록했어요`;
   renderAll();
 }
 function removeStudent() {
   if (!ui.sure) { ui.sure = true; return renderSheet(); }
   if (!ready()) return;
-  const s = state.students.find((x) => x.id === ui.pid), weeks = Object.keys(state.attendance).filter((k) => idsOf(k).has(s.id));
+  const s = state.students.find((x) => x.id === ui.pid);
+  if (onlyOut(s.id)) {
+    const y = ui.ry, old = s.years[y];
+    delete s.years[y];
+    saveState(); ui.sheet = null; renderSheet(); renderAll();
+    return showToast(`${s.name} ${y}년 명단에서 뺐어요`, () => { const x = state.students.find((v) => v.id === s.id); if (x) { x.years = { ...x.years, [y]: old }; saveState(); renderAll(); } });
+  }
+  const weeks = Object.keys(state.attendance).filter((k) => idsOf(k).has(s.id));
   state.students = state.students.filter((x) => x.id !== s.id);
   weeks.forEach((k) => { state.attendance[k] = state.attendance[k].filter((id) => id !== s.id); });
   saveState();
@@ -431,7 +507,7 @@ function importData(file) {
 }
 
 const acts = {
-  tab: (b) => { ui.tab = b.dataset.v; el('snack').hidden = true; renderAll(); if (ui.tab === 'history') { const s = document.querySelector('.bars'); if (s) s.scrollLeft = s.scrollWidth; } },
+  tab: (b) => { ui.tab = b.dataset.v; ui.sure = false; el('snack').hidden = true; renderAll(); if (ui.tab === 'history') { const s = document.querySelector('.bars'); if (s) s.scrollLeft = s.scrollWidth; } },
   grade: (b) => { ui.grade = b.dataset.v; renderAll(); },
   only: () => { ui.only = !ui.only; renderAll(); },
   toggle: (b) => {
@@ -445,7 +521,7 @@ const acts = {
     const key = curKey(), set = idsOf(key), list = students().filter((s) => String(s.grade) === b.dataset.g && String(s.className) === b.dataset.c);
     const on = count(list, set) < list.length, ids = list.filter((s) => set.has(s.id) !== on).map((s) => s.id);
     mark(key, ids, on);
-    showToast(`${b.dataset.g}학년 ${b.dataset.c}반 모두 ${on ? '출석했어요' : '해제했어요'}`, () => mark(key, ids, !on));
+    showToast(`${b.dataset.g}학년 ${cn(b.dataset.c)} 모두 ${on ? '출석했어요' : '해제했어요'}`, () => mark(key, ids, !on));
   },
   undo: () => { const f = ui.undo; ui.undo = null; el('snack').hidden = true; if (f) f(); },
   hist: (b) => { ui.hkey = b.dataset.v; renderAll(); },
@@ -453,17 +529,136 @@ const acts = {
   openWeek: () => { ui.sy = ui.y; ui.sm = ui.m; openSheet('week'); },
   month: (b) => { const n = ui.sy * 12 + ui.sm - 1 + Number(b.dataset.v); ui.sy = Math.floor(n / 12); ui.sm = n % 12 + 1; renderSheet(); },
   week: (b) => { ui.y = ui.sy; ui.m = ui.sm; ui.w = Number(b.dataset.v); ui.sheet = null; renderSheet(); renderAll(); },
-  openReg: () => { ui.rg = ui.grade || '1'; openSheet('reg'); },
+  openReg: () => { ui.rg = GRADES.includes(ui.grade) ? ui.grade : '1'; ui.rc = Math.max(1, ui.rc); openSheet('reg'); },
   rg: (b) => { ui.rg = b.dataset.v; el('rGrades').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); },
-  rc: (b) => { ui.rc = Math.max(1, ui.rc + Number(b.dataset.v)); el('rClass').textContent = ui.rc + '반'; },
+  rc: (b) => { ui.rc = Math.max(ui.ry > BASE ? 0 : 1, ui.rc + Number(b.dataset.v)); el('rClass').textContent = ui.rc ? ui.rc + '반' : '미정'; },
   add: addStudent,
   person: (b) => { ui.pid = b.dataset.id; ui.sure = false; openSheet('person'); },
   del: removeStudent,
   close: () => { ui.sheet = null; renderSheet(); },
   export: exportData,
-  import: () => el('importInput').click()
+  import: () => el('importInput').click(),
+  ry: (b) => { ui.ry = Number(b.dataset.v); ui.ryPicked = true; ui.sure = false; renderAll(); },
+  begin: () => { if (ready()) openFlow(nextYear()); },
+  editYear: () => { if (ready()) openFlow(ui.ry); },
+  resetYear: () => {
+    if (!ready()) return;
+    if (ui.sure !== 'year') { ui.sure = 'year'; return renderAll(); }
+    if (!cloudReady) return showToast('공유 출석부에 연결되면 다시 눌러주세요');
+    const y = ui.ry; ui.sure = false;
+    if (y !== setupYears().pop()) return renderAll();
+    state.students.forEach((s) => { if (s.years) delete s.years[y]; });
+    state.students = state.students.filter((s) => !(String(s.grade) === String(y) && !Object.keys(s.years || {}).length));
+    dropDraft(); ui.ry = y - 1; ui.ryPicked = true; commitNow();
+    showToast(`${y}년 반편성을 되돌렸어요`);
+  },
+  fBack: () => { const f = ui.flow; if (f.step) { f.step--; renderFlow(); } else closeFlow(); },
+  fOpen: (b) => { ui.flow.open = ui.flow.open === b.dataset.v ? '' : b.dataset.v; renderFlow(true); },
+  fOut: (b) => { const o = ui.flow.out; if (o[b.dataset.id]) delete o[b.dataset.id]; else o[b.dataset.id] = true; renderFlow(true); },
+  fGrade: (b) => { ui.flow.g = b.dataset.v; ui.flow.sel = 1; renderFlow(); },
+  fClass: (b) => { ui.flow.sel = Number(b.dataset.v); renderFlow(true); },
+  fPlus: () => { const f = ui.flow; f.sel = ++f.cnt[f.g]; renderFlow(true); const c = document.querySelector('.chips'); c.scrollLeft = c.scrollWidth; },
+  fDrop: () => { const f = ui.flow; f.sel = --f.cnt[f.g]; renderFlow(true); },
+  fPut: (b) => { const f = ui.flow, id = b.dataset.id; if (f.cls[id] === f.sel) delete f.cls[id]; else f.cls[id] = f.sel; renderFlow(true); },
+  fFix: (b) => { ui.flow.step = 2; ui.flow.g = b.dataset.v; ui.flow.sel = 1; renderFlow(); },
+  fNext: () => { if (ui.flow.step < 3) { ui.flow.step++; renderFlow(); } else finishFlow(); }
 };
-el('pills').insertAdjacentHTML('beforeend', ['', ...GRADES].map((g) => `<button data-act="grade" data-v="${g}">${g ? g + '학년' : '전체'}</button>`).join(''));
+
+/* ---------- 새해 반편성 ---------- */
+const DRAFT_KEY = 'attendance_year_draft_v1';
+function readDraft(y) { try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY)); return d && d.y === y ? d : null; } catch (e) { return null; } }
+function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(ui.flow)); } catch (e) {} }
+function dropDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+function commitNow() { saveState(); if (cloudReady) { clearTimeout(cloudSaveTimer); saveCloudNow(); } renderAll(); }
+// 반편성 대상: 작년 1~3학년(from)과, 그 해에 새로 들어온 사람(extra)
+const fromPeople = (y) => students(y - 1);
+function extraPeople(y) { const from = new Set(fromPeople(y).map((s) => s.id)); return roster(y).filter((s) => setupYears().includes(y) && !from.has(s.id) && s.grade !== GRAD); }
+function openFlow(y) {
+  const made = setupYears().includes(y);
+  let f = readDraft(y);
+  if (!f) {
+    const extra = extraPeople(y), now27 = made ? roster(y) : [], cnt = {}, cls = {}, out = {};
+    GRADES.forEach((g) => { const base = made ? now27 : fromPeople(y); const list = [...new Set(base.filter((s) => s.grade === g && s.className).map((s) => s.className))]; cnt[g] = Math.max(1, made ? Math.max(0, ...list.map(Number).filter(Boolean)) : list.length); });
+    now27.forEach((s) => { if (Number(s.className)) cls[s.id] = Number(s.className); });
+    if (made) { const have = new Set(now27.map((s) => s.id)); fromPeople(y).forEach((s) => { if (!have.has(s.id)) out[s.id] = true; }); }
+    const first = extra.filter((s) => s.grade === '1');
+    f = { y, step: 0, open: '', out, text: first.map((s) => s.name).join('\n'), first: first.map((s) => ({ id: s.id, name: s.name })), cls, cnt, g: '1', sel: 1 };
+  }
+  ui.flow = f; el('snack').hidden = true; el('flow').hidden = false; renderFlow();
+}
+function closeFlow() { if (setupYears().includes(ui.flow.y)) dropDraft(); ui.flow = null; el('flow').hidden = true; renderAll(); }
+function freshPeople() {
+  const f = ui.flow, seen = {};
+  return f.text.split(/[\n,]+/).map((x) => x.trim()).filter(Boolean).map((name) => {
+    const n = seen[name] = (seen[name] || 0) + 1, old = f.first.filter((x) => x.name === name)[n - 1];
+    return { id: old ? old.id : `new:${name}:${n}`, isNew: !old, name, grade: '1', was: '' };
+  });
+}
+function flowPeople() {
+  const f = ui.flow, first = new Set(f.first.map((x) => x.id));
+  const up = fromPeople(f.y).filter((s) => !f.out[s.id]).map((s) => ({ id: s.id, name: s.name, grade: s.grade === '3' ? GRAD : String(Number(s.grade) + 1), was: `${String(f.y - 1).slice(2)}년 ${cn(s.className)}` }));
+  const extra = extraPeople(f.y).filter((s) => !first.has(s.id)).map((s) => ({ id: s.id, name: s.name, grade: s.grade, was: '' }));
+  return [...freshPeople(), ...extra, ...up];
+}
+function dupText() { const n = freshPeople().map((x) => x.name), d = [...new Set(n.filter((x, i) => n.indexOf(x) !== i))]; return d.length ? '같은 이름이 있어요: ' + d.join(', ') : ''; }
+const addLabel = (n) => n ? `새 1학년 ${n}명으로 다음` : '나중에 넣기';
+function renderFlow(keep) {
+  const f = ui.flow, box = el('flow'), body = box.querySelector('.f-body'), y0 = keep && body ? body.scrollTop : 0, chip = box.querySelector('.chips'), x0 = keep && chip ? chip.scrollLeft : 0;
+  saveDraft();
+  const people = flowPeople(), live = people.filter((s) => s.grade !== GRAD), left = live.filter((s) => !f.cls[s.id]).length;
+  const text = [['학년 올리기', '안 나오는 사람은 학년을 펼쳐 이름을 눌러 빼주세요.'], ['새 1학년 넣기', '한 줄에 한 명씩 적거나 붙여넣어 주세요.'], ['반 정하기', '반을 고르고, 들어갈 이름을 눌러주세요.'], [`${f.y}년 ${live.length}명`, `맞는지 확인해 주세요. ${f.y}년 1월 1주차부터 적용돼요.`]][f.step];
+  let html = '', cta = '다음';
+  if (f.step === 0) {
+    const from = fromPeople(f.y), outs = from.filter((s) => f.out[s.id]).length;
+    html = GRADES.map((g) => {
+      const list = from.filter((s) => s.grade === g), open = f.open === g;
+      return `<div class="move"><button data-act="fOpen" data-v="${g}" aria-expanded="${open}"><span class="from">${g}학년</span><svg width="20" height="20" viewBox="0 0 24 24" style="color:var(--blue)"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span>${g === '3' ? GRAD : Number(g) + 1 + '학년'}</span><span class="n">${list.filter((s) => !f.out[s.id]).length}명</span><svg width="18" height="18" viewBox="0 0 24 24" style="color:var(--mute)"><path d="M6 9l6 6 6-6"/></svg></button>${open ? `<div class="grid">${list.map((s) => `<button class="tile ${f.out[s.id] ? 'out' : ''}" data-act="fOut" data-id="${esc(s.id)}" aria-pressed="${!!f.out[s.id]}">${esc(s.name)}</button>`).join('')}</div>` : ''}</div>`;
+    }).join('') + `<div class="note">${outs ? `${outs}명은 ${f.y}년 명단에서 빠져요. 지난 기록은 남아요.` : '마지막에 완료를 누르기 전까지는 명단이 바뀌지 않아요.'}</div>`;
+  } else if (f.step === 1) {
+    const n = freshPeople().length;
+    html = `<div style="height:100%;display:flex;flex-direction:column"><label for="fNames" class="lab" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>새 1학년 이름</span><span id="fCount" style="color:var(--blue)">${n}명</span></label><textarea class="names" id="fNames" placeholder="홍길동&#10;김철수&#10;이영희">${esc(f.text)}</textarea><div class="msg" id="fDup" role="status" style="margin-bottom:0;color:#B45309">${esc(dupText())}</div></div>`;
+    cta = addLabel(n);
+  } else if (f.step === 2) {
+    const list = people.filter((s) => s.grade === f.g).sort((a, b) => byText(a.name, b.name)), inn = list.filter((s) => f.cls[s.id] === f.sel), rest = list.filter((s) => !f.cls[s.id]);
+    const tile = (s, on) => `<button class="tile ${on ? 'in' : ''}" data-act="fPut" data-id="${esc(s.id)}" aria-pressed="${on}">${esc(s.name)}${s.was ? `<small>${esc(s.was)}</small>` : ''}</button>`;
+    const chips = Array.from({ length: f.cnt[f.g] }, (_, i) => i + 1).map((c) => `<button data-act="fClass" data-v="${c}" aria-pressed="${c === f.sel}">${c}반<small>${list.filter((s) => f.cls[s.id] === c).length}명</small></button>`).join('');
+    html = `<div class="seg wide">${GRADES.map((g) => `<button data-act="fGrade" data-v="${g}" aria-pressed="${g === f.g}">${g}학년</button>`).join('')}</div><div class="chips">${chips}<button class="plus" data-act="fPlus" aria-label="반 추가"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="cls"><div class="cls-head"><h2>${f.g}학년 ${f.sel}반 <span>${inn.length}명</span></h2>${f.sel === f.cnt[f.g] && f.sel > 1 && !inn.length ? '<button data-act="fDrop">이 반 지우기</button>' : ''}</div>${inn.length ? `<div class="grid">${inn.map((s) => tile(s, true)).join('')}</div>` : '<div class="hint">아래에서 이름을 눌러 넣어주세요</div>'}</div>
+      <div class="cls"><div class="cls-head"><h2>반 미정 <span>${rest.length}명</span></h2></div>${rest.length ? `<div class="grid">${rest.map((s) => tile(s, false)).join('')}</div>` : `<div class="hint">${list.length ? '모두 반이 정해졌어요' : '이 학년에 아직 사람이 없어요'}</div>`}</div>`;
+    if (left) cta = `다음 (반 미정 ${left}명)`;
+  } else {
+    html = GRADES.map((g) => {
+      const list = live.filter((s) => s.grade === g), none = list.filter((s) => !f.cls[s.id]).length;
+      return `<div class="rev"><div><h2>${g}학년</h2><span>${list.length}명</span></div><div class="cells">${Array.from({ length: f.cnt[g] }, (_, i) => `<span><b>${i + 1}반</b> ${list.filter((s) => f.cls[s.id] === i + 1).length}명</span>`).join('')}</div>${none ? `<button class="warn" data-act="fFix" data-v="${g}"><span>반 미정 ${none}명</span><span>정하러 가기</span></button>` : ''}</div>`;
+    }).join('') + `<div class="rev" style="border:0"><div><h2>졸업</h2><span>${people.length - live.length}명</span></div></div><div class="pair" style="padding-top:0;grid-template-columns:1fr"><button data-act="export">지금 명단 백업 먼저 받기</button></div>`;
+    cta = `${f.y}년 반편성 완료`;
+  }
+  box.innerHTML = `<div class="f-head"><div class="f-nav"><button data-act="fBack" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>${f.y}년 반편성</span><span>${f.step + 1}/4</span></div><div class="f-bars" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="${i <= f.step ? 'on' : ''}"></i>`).join('')}</div><h1>${text[0]}</h1><p>${text[1]}</p></div><div class="f-body">${html}</div><div class="f-foot"><button class="cta go" id="fNext" data-act="fNext">${cta}</button></div>`;
+  box.querySelector('.f-body').scrollTop = y0;
+  if (box.querySelector('.chips')) box.querySelector('.chips').scrollLeft = x0;
+}
+function finishFlow() {
+  if (!ready()) return;
+  if (!cloudReady) return showToast('공유 출석부에 연결되면 다시 눌러주세요');
+  const f = ui.flow, y = f.y, people = flowPeople(), byId = new Map(state.students.map((s) => [s.id, s])), keep = new Set(people.map((s) => s.id));
+  fromPeople(y).forEach((s) => { const x = byId.get(s.id); if (f.out[s.id] && x.years) delete x.years[y]; });
+  f.first.filter((x) => !keep.has(x.id)).forEach((x) => {
+    const s = byId.get(x.id); if (!s) return;
+    if (s.years) delete s.years[y];
+    const used = Object.keys(state.attendance).some((k) => idsOf(k).has(s.id));
+    if (!used && !Object.keys(s.years || {}).length && !GRADES.includes(String(s.grade))) state.students = state.students.filter((v) => v.id !== s.id);
+  });
+  people.forEach((p) => {
+    const className = p.grade !== GRAD && f.cls[p.id] ? String(f.cls[p.id]) : '';
+    if (p.isNew) return state.students.push(newcomer(y, p.name, p.grade, className));
+    const s = byId.get(p.id); if (s) s.years = { ...(s.years || {}), [y]: { grade: p.grade, className } };
+  });
+  dropDraft();
+  ui.flow = null; el('flow').hidden = true; ui.ry = y; ui.ryPicked = true; ui.grade = '1'; ui.tab = 'roster'; el('q').value = '';
+  commitNow();
+  showToast(`${y}년 반편성을 저장했어요`);
+}
+el('pills').insertAdjacentHTML('beforeend', ['', ...GRADES, GRAD].map((g) => `<button data-act="grade" data-v="${g}">${g === GRAD ? g : g ? g + '학년' : '전체'}</button>`).join(''));
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) acts[b.dataset.act](b); });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && ui.sheet) acts.close();
@@ -471,6 +666,7 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('input', (e) => {
   if (e.target.id === 'q') renderAll();
+  if (e.target.id === 'fNames') { ui.flow.text = e.target.value; saveDraft(); const n = freshPeople().length; el('fCount').textContent = n + '명'; el('fDup').textContent = dupText(); el('fNext').textContent = addLabel(n); }
   if (e.target.id === 'rName') { el('rMsg').textContent = ''; el('rAdd').className = 'cta ' + (e.target.value.trim() ? 'go' : 'off'); }
 });
 el('importInput').addEventListener('change', (e) => { importData(e.target.files[0]); e.target.value = ''; });
