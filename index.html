@@ -1,1223 +1,678 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>출석부 앱</title>
-  <style>
-    :root {
-      --bg: #f4f6fb;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --line: #e5e7eb;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --green: #16a34a;
-      --green-soft: #dcfce7;
-      --red: #dc2626;
-      --yellow: #f59e0b;
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
-      --radius: 18px;
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: radial-gradient(circle at top, #e0ecff 0, var(--bg) 42%, #eef2ff 100%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 520px;
-      margin: 0 auto;
-      min-height: 100vh;
-      padding-bottom: 86px;
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      padding: 18px 16px 12px;
-      background: rgba(244, 246, 251, 0.92);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(229, 231, 235, 0.7);
-    }
-
-    .top-title {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .top-title h1 {
-      margin: 0;
-      font-size: 22px;
-      line-height: 1.2;
-      letter-spacing: -0.04em;
-    }
-
-    .top-badge {
-      flex: 0 0 auto;
-      padding: 8px 11px;
-      border-radius: 999px;
-      background: #111827;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      box-shadow: var(--shadow);
-    }
-
-    .subtitle {
-      margin-top: 5px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    main { padding: 14px 14px 24px; }
-
-    .page { display: none; }
-    .page.active { display: block; }
-
-    .panel {
-      background: rgba(255,255,255,0.95);
-      border: 1px solid rgba(229, 231, 235, 0.95);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 15px;
-      margin-bottom: 14px;
-    }
-
-    .panel-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .panel h2 {
-      margin: 0;
-      font-size: 17px;
-      letter-spacing: -0.03em;
-    }
-
-    .small-info {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      color: #374151;
-      font-weight: 700;
-      margin: 0 0 6px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 11px;
-    }
-
-    .form-full { grid-column: 1 / -1; }
-
-    input, select {
-      width: 100%;
-      height: 46px;
-      border: 1px solid #d1d5db;
-      border-radius: 13px;
-      padding: 0 12px;
-      background: #fff;
-      color: var(--text);
-      font-size: 15px;
-      outline: none;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
-    }
-
-    .btn {
-      width: 100%;
-      border: 0;
-      border-radius: 14px;
-      height: 47px;
-      font-size: 15px;
-      font-weight: 900;
-      cursor: pointer;
-      background: var(--primary);
-      color: white;
-      box-shadow: 0 10px 18px rgba(37, 99, 235, 0.18);
-    }
-
-    .btn:active { transform: translateY(1px); }
-    .btn.secondary { background: #111827; box-shadow: none; }
-    .btn.danger { background: var(--red); box-shadow: none; }
-    .btn.light { background: #eef2ff; color: #1d4ed8; box-shadow: none; }
-
-    .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .empty {
-      color: var(--muted);
-      text-align: center;
-      padding: 28px 12px;
-      border: 1px dashed #cbd5e1;
-      border-radius: 16px;
-      background: #f8fafc;
-      font-size: 14px;
-      line-height: 1.55;
-    }
-
-    .grade-divider {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 20px 2px 12px;
-      color: #111827;
-      font-weight: 950;
-      font-size: 16px;
-      letter-spacing: -0.03em;
-    }
-
-    .grade-divider::before, .grade-divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      border-top: 1px dashed #94a3b8;
-    }
-
-    .grade-toggle {
-      width: 100%;
-      min-height: 38px;
-      border: 0;
-      background: transparent;
-      padding: 0;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .grade-toggle::before,
-    .grade-toggle::after {
-      content: none;
-    }
-
-    .grade-info {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 0 0 auto;
-    }
-
-    .grade-title {
-      white-space: nowrap;
-      flex: 0 0 auto;
-    }
-
-    .grade-summary {
-      white-space: nowrap;
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 900;
-      background: rgba(255,255,255,0.85);
-      border: 1px solid #e5e7eb;
-      border-radius: 999px;
-      padding: 4px 8px;
-      flex: 0 0 auto;
-    }
-
-    .grade-line {
-      flex: 1 1 auto;
-      height: 1px;
-      border-top: 1px dashed #94a3b8;
-      min-width: 26px;
-    }
-
-    .grade-fold-text {
-      white-space: nowrap;
-      color: #1d4ed8;
-      font-size: 13px;
-      font-weight: 950;
-      flex: 0 0 auto;
-      text-align: right;
-    }
-
-    .class-card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 17px;
-      overflow: hidden;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
-      margin-bottom: 12px;
-    }
-
-    .class-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: #f8fafc;
-      border-bottom: 1px solid var(--line);
-      padding: 10px 12px;
-      font-weight: 950;
-    }
-
-    .class-count {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 900;
-      background: #fff;
-      border: 1px solid #e5e7eb;
-      border-radius: 999px;
-      padding: 5px 8px;
-      white-space: nowrap;
-    }
-
-    .student-list { padding: 6px 0; }
-
-    .compact-list {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 12px;
-      padding: 12px 14px 14px;
-    }
-
-    .compact-person {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      min-height: 30px;
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--text);
-      white-space: nowrap;
-    }
-
-    .compact-person.present {
-      color: var(--green);
-      font-weight: 1000;
-    }
-
-    .compact-person.attendance-name {
-      cursor: pointer;
-      padding: 4px 2px;
-    }
-
-    .compact-delete {
-      border: 0;
-      width: 18px;
-      height: 18px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 999px;
-      background: #fee2e2;
-      color: #991b1b;
-      font-size: 12px;
-      font-weight: 950;
-      line-height: 1;
-      padding: 0;
-    }
-
-    .student-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 12px;
-      border-bottom: 1px solid #f1f5f9;
-      font-size: 15px;
-    }
-
-    .student-row:last-child { border-bottom: 0; }
-
-    .student-main {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-      width: 100%;
-    }
-
-    .student-name {
-      font-weight: 850;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .index-pill {
-      width: 22px;
-      height: 22px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 999px;
-      background: #eef2ff;
-      color: #1d4ed8;
-      font-size: 11px;
-      font-weight: 950;
-      flex: 0 0 auto;
-    }
-
-    .delete-btn {
-      border: 0;
-      border-radius: 999px;
-      padding: 7px 10px;
-      background: #fee2e2;
-      color: #991b1b;
-      font-size: 12px;
-      font-weight: 900;
-      flex: 0 0 auto;
-    }
-
-    .attendance-row {
-      cursor: pointer;
-      min-height: 42px;
-    }
-
-    .attendance-row.present {
-      background: #f0fdf4;
-    }
-
-    .attendance-row.present .student-name,
-    .history-present .student-name {
-      color: var(--green);
-      font-weight: 1000;
-    }
-
-    .attendance-row.present .index-pill,
-    .history-present .index-pill {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .summary-card {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .summary-box {
-      background: #111827;
-      color: white;
-      border-radius: 16px;
-      padding: 13px;
-    }
-
-    .summary-box.light-box {
-      background: #eff6ff;
-      color: #1e3a8a;
-      border: 1px solid #bfdbfe;
-    }
-
-    .summary-label {
-      font-size: 12px;
-      opacity: 0.75;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    .summary-value {
-      font-size: 23px;
-      font-weight: 1000;
-      letter-spacing: -0.04em;
-    }
-
-    .history-item {
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: #fff;
-      overflow: hidden;
-      margin-bottom: 11px;
-    }
-
-    .history-main {
-      padding: 13px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .history-title {
-      font-weight: 950;
-      letter-spacing: -0.03em;
-      margin-bottom: 4px;
-    }
-
-    .history-sub {
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .detail-btn {
-      border: 0;
-      background: #111827;
-      color: white;
-      border-radius: 12px;
-      padding: 9px 11px;
-      font-size: 12px;
-      font-weight: 950;
-    }
-
-    .history-detail {
-      display: none;
-      border-top: 1px solid var(--line);
-      background: #f8fafc;
-      padding: 12px;
-    }
-
-    .history-detail.open { display: block; }
-
-    .bottom-nav {
-      position: fixed;
-      left: 50%;
-      bottom: 0;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 520px;
-      background: rgba(255,255,255,0.96);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--line);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 20;
-      padding: 8px 7px 10px;
-    }
-
-    .nav-btn {
-      border: 0;
-      background: transparent;
-      color: #64748b;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      min-height: 54px;
-      border-radius: 15px;
-      font-size: 11px;
-      font-weight: 900;
-    }
-
-    .nav-icon { font-size: 18px; line-height: 1; }
-
-    .nav-btn.active {
-      background: #eff6ff;
-      color: var(--primary-dark);
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 86px;
-      transform: translateX(-50%);
-      max-width: calc(100% - 28px);
-      background: #111827;
-      color: white;
-      padding: 11px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
-      box-shadow: var(--shadow);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity .2s ease, transform .2s ease;
-      z-index: 30;
-      text-align: center;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(-4px);
-    }
-
-    @media (max-width: 360px) {
-      .top-title h1 { font-size: 20px; }
-      .form-grid { gap: 9px; }
-      .panel { padding: 13px; }
-      .nav-btn { font-size: 10px; }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>출석 체크</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" />
+<style>
+:root{--ink:#111827;--sub:#4B5563;--mute:#6B7280;--line:#E5E7EB;--fill:#F3F4F6;--blue:#1D4ED8;--tint:#EAF1FF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font-family:'Noto Sans KR',system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif}
+button,input{font-family:inherit;color:inherit}
+button{border:0;background:transparent;padding:0;cursor:pointer;transition:transform .16s ease-out;touch-action:manipulation}
+button:active{transform:scale(.96)}
+button:focus-visible,label:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2{margin:0}
+svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.app{position:relative;max-width:480px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+.head{padding:20px 20px 0}
+.week{height:44px;display:flex;align-items:center;gap:4px;font-size:16px;font-weight:600;color:var(--sub)}
+.big{font-size:44px;font-weight:700;letter-spacing:-1.8px;line-height:1.2}
+.big small,.title small{font-size:18px;font-weight:500;letter-spacing:-.3px;color:var(--mute)}
+.track{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.track i{display:block;height:6px;border-radius:3px;background:var(--blue);transition:width .3s ease-out}
+.head .track{margin:14px 0 20px}
+.title-row{display:flex;align-items:center;justify-content:space-between}
+.title{font-size:28px;font-weight:700;letter-spacing:-1px}
+.add{height:44px;padding:0 16px 0 12px;border-radius:22px;background:var(--blue);color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;gap:4px}
+.search{margin:16px 0;height:48px;padding:0 14px;border-radius:14px;background:var(--fill);color:var(--sub);display:flex;align-items:center;gap:10px}
+.search input{flex:1;min-width:0;height:44px;border:0;outline:0;background:transparent;font-size:16px;color:var(--ink)}
+.pills{--n:4;position:relative;margin:0 20px;padding:4px;border-radius:14px;background:var(--fill);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));flex:none}
+.pills i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));border-radius:11px;background:#fff;box-shadow:0 1px 4px rgba(17,24,39,.14);transition:transform .3s cubic-bezier(.3,1.25,.5,1)}
+.pills button{position:relative;height:44px;font-size:15px;font-weight:600;color:var(--sub)}
+.pills button[aria-pressed=true]{color:var(--ink)}
+.bar{padding:10px 20px 0;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--sub)}
+.switch{height:44px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--sub)}
+.switch i{width:38px;height:22px;padding:2px;border-radius:11px;background:#C3C8D0}
+.switch i::after{content:'';display:block;width:18px;height:18px;border-radius:9px;background:#fff;transition:transform .2s ease-out}
+.switch[aria-pressed=true]{color:var(--blue)}.switch[aria-pressed=true] i{background:var(--blue)}.switch[aria-pressed=true] i::after{transform:translateX(16px)}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:0 20px 80px}
+.cls{padding:6px 0 14px}
+.cls-head{height:44px;display:flex;align-items:center;justify-content:space-between}
+.cls-head h2{font-size:16px}.cls-head h2 span{font-size:14px;font-weight:500;color:var(--mute)}
+.cls-head button{height:44px;padding-left:12px;font-size:14px;font-weight:500;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.name{min-height:52px;padding:6px 4px;border-radius:14px;border:1px solid #D9DDE3;color:var(--sub);font-size:16px;font-weight:600;letter-spacing:-.3px;display:flex;align-items:center;justify-content:center;gap:4px;overflow-wrap:anywhere}
+.name[aria-pressed=true]{background:var(--tint);border-color:var(--tint);color:var(--blue)}
+.name svg{stroke-width:3}
+.empty{padding:64px 0;text-align:center;font-size:16px;line-height:1.7;color:var(--sub)}
+.empty svg{display:block;margin:0 auto 12px;color:var(--blue);stroke-width:1.8}
+.list h2{position:sticky;top:0;padding:20px 0 8px;background:#fff;font-size:14px;font-weight:600;color:var(--sub)}
+.row{width:100%;min-height:54px;border-bottom:1px solid var(--line);font-size:17px;font-weight:500;display:flex;align-items:center;justify-content:space-between;text-align:left}
+.row svg{color:#9CA3AF}
+.pair{padding-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair button{height:48px;border-radius:14px;background:var(--fill);color:#374151;font-size:15px;font-weight:600}
+.note{padding-top:16px;font-size:14px;line-height:1.6;color:var(--sub)}
+.bars{margin:16px -20px 0;padding:0 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.bars::-webkit-scrollbar{display:none}
+.bars button{flex:1 0 36px;max-width:64px;display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:600;color:var(--mute)}
+.bars .col{width:100%;height:150px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.bars .col i{width:100%;min-height:3px;border-radius:8px;background:#DDE2EA}
+.bars button[aria-pressed=true]{color:var(--blue)}.bars button[aria-pressed=true] i{background:var(--blue)}
+.bars .w{margin-top:8px}.bars .m{height:18px;font-size:12px;font-weight:500;color:var(--mute)}
+.sec{margin:28px 0 4px;font-size:16px}
+.acc{border-bottom:1px solid var(--line)}
+.acc button{width:100%;height:56px;display:grid;grid-template-columns:52px minmax(0,1fr) 52px 18px;gap:10px;align-items:center;text-align:left;font-size:16px;font-weight:600}
+.acc .n{text-align:right;font-size:15px;font-weight:500;color:var(--sub)}
+.acc svg{color:var(--mute);transition:transform .2s ease-out}.acc [aria-expanded=true] svg{transform:rotate(180deg)}
+.acc p{margin:0;padding:0 0 16px;font-size:15px;line-height:1.7;color:var(--sub)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);padding:6px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;flex:none}
+.tabs button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
+.tabs svg{stroke-width:2}
+.tabs [aria-pressed=true]{color:var(--blue)}.tabs [aria-pressed=true] svg{fill:currentColor}.tabs [aria-pressed=true] .tick{stroke:#fff}
+.snack{position:absolute;left:20px;right:20px;bottom:calc(90px + env(safe-area-inset-bottom));min-height:52px;padding:0 4px 0 18px;border-radius:14px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:500;z-index:9}
+.snack button{height:44px;padding:0 14px;color:#93C5FD;font-size:15px;font-weight:600;flex:none}
+.dim{position:absolute;inset:0;width:100%;background:rgba(17,24,39,.42);z-index:10}.dim:active{transform:none}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow:auto;padding:10px 20px calc(28px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#fff;z-index:11;animation:up .24s ease-out}
+@keyframes up{from{transform:translateY(40px)}}
+.grip{width:40px;height:4px;border-radius:2px;background:#D1D5DB;margin:0 auto 16px}
+.sheet h2{font-size:22px;letter-spacing:-.6px}
+.month{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.month h2{font-size:20px}.month button{width:44px;height:44px}
+.opts{display:grid;gap:8px}.opts button{height:52px;border-radius:14px;background:var(--fill);color:#374151;font-size:16px;font-weight:600}
+.opts [aria-pressed=true]{background:var(--blue);color:#fff}
+.lab{display:block;font-size:14px;font-weight:600;color:var(--sub)}
+.step{display:flex;align-items:center;border-radius:12px;background:var(--fill)}.step button{width:48px;height:48px;font-size:22px}.step span{width:48px;text-align:center;font-size:17px;font-weight:600}
+.lab input{display:block;width:100%;height:52px;margin-top:8px;padding:0 16px;border:1px solid #D1D5DB;border-radius:14px;font-size:17px;color:var(--ink);background:#fff}
+.msg{min-height:20px;margin:8px 0 12px;font-size:14px;color:var(--blue)}
+.cta{width:100%;height:54px;border-radius:16px;background:var(--fill);font-size:17px;font-weight:600}
+.cta.go{background:var(--blue);color:#fff}.cta.off{background:var(--line);color:var(--sub)}.cta.del{color:#B91C1C}.cta.sure{background:#DC2626;color:#fff}
+.dots{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:20px 0 24px}.dots i{height:32px;border-radius:10px;background:var(--line)}.dots i.on{background:var(--blue)}
+.seg{display:flex;padding:3px;border-radius:14px;background:var(--fill);overflow-x:auto;scrollbar-width:none;flex:none;max-width:200px}
+.seg.wide{max-width:none}.seg.wide button{flex:1}
+.seg button{flex:none;min-width:64px;height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--sub)}
+.seg [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(17,24,39,.14)}
+.start{margin:16px 0 0;width:100%;min-height:80px;padding:12px 18px;border-radius:18px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:space-between;text-align:left}
+.start b{display:block;font-size:18px;letter-spacing:-.4px}.start span span{display:block;margin-top:3px;font-size:14px;color:#DBEAFE}
+.tip{margin-top:4px;padding:12px 14px;border-radius:14px;background:#FEF3C7;color:#78350F;font-size:14px;line-height:1.5}
+.undo-year{margin-top:12px;width:100%;height:48px;color:#B91C1C;font-size:15px;font-weight:600}
+.flow{position:absolute;inset:0;z-index:8;background:#fff;display:flex;flex-direction:column}
+.f-head{padding:16px 20px 0}.f-nav{height:44px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;color:var(--sub)}
+.f-nav button{width:44px;height:44px;margin-left:-12px;color:var(--ink)}.f-nav span:last-child{width:32px;text-align:right}
+.f-bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.f-bars i{height:5px;border-radius:3px;background:var(--line)}.f-bars i.on{background:var(--blue)}
+.f-head h1{margin-top:20px;font-size:28px;letter-spacing:-1px;line-height:1.3}.f-head p{margin:4px 0 0;font-size:15px;line-height:1.6;color:var(--sub)}
+.f-body{flex:1;min-height:0;overflow-y:auto;padding:12px 20px 24px}
+.f-foot{padding:12px 20px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.move{border-bottom:1px solid var(--line)}.move>button{width:100%;height:76px;display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700}
+.move .from{color:var(--mute);font-weight:500}.move .n{margin-left:auto;font-size:16px;font-weight:500;color:var(--sub)}.move [aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.move .grid{padding-bottom:18px}
+.tile{min-height:56px;padding:5px 4px;border:1px solid #D9DDE3;border-radius:14px;font-size:16px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.tile small{display:block;font-size:12px;font-weight:500;color:var(--mute)}.tile.in{background:var(--tint);border-color:var(--tint);color:var(--blue)}.tile.in small{color:var(--blue)}
+.tile.out{background:var(--fill);border-color:var(--fill);color:var(--mute);text-decoration:line-through}
+.names{flex:1;min-height:180px;width:100%;resize:none;padding:16px;border:1px solid #D1D5DB;border-radius:16px;font-family:inherit;font-size:17px;line-height:1.8;color:var(--ink)}
+.chips{margin:12px -20px 0;padding:0 20px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips button{flex:none;min-width:72px;height:60px;padding:0 12px;border-radius:16px;background:var(--fill);color:#374151;font-size:16px;font-weight:700;line-height:1.3}
+.chips small{display:block;font-size:13px;font-weight:500}.chips [aria-pressed=true]{background:var(--blue);color:#fff}.chips .plus{min-width:60px;border:1px dashed #9CA3AF;background:#fff}
+.hint{padding:16px;border-radius:14px;background:#F9FAFB;color:var(--sub);font-size:15px;text-align:center}
+.rev{padding:18px 0;border-bottom:1px solid var(--line)}.rev>div{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;color:var(--sub)}.rev h2{font-size:18px;color:var(--ink)}
+.rev .cells{margin-top:12px;justify-content:flex-start;flex-wrap:wrap;gap:8px}.cells span{padding:9px 14px;border-radius:12px;background:var(--fill);font-size:15px}.cells b{font-weight:600;color:#374151}
+.warn{margin-top:8px;width:100%;height:48px;padding:0 14px;border-radius:14px;background:#FEF3C7;color:#78350F;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="top-title">
-        <div>
-          <h1 id="pageTitle">등록</h1>
-          <div class="subtitle" id="pageSubtitle">학년, 반, 이름을 등록합니다.</div>
-        </div>
-        <div class="top-badge" id="headerTotal">총 0명</div>
-      </div>
-    </header>
-
-    <main>
-      <section class="page active" id="page-register">
-        <div class="panel">
-          <div class="panel-title-row">
-            <h2>학생 등록</h2>
-          </div>
-          <div class="form-grid">
-            <div>
-              <label for="gradeInput">학년</label>
-              <select id="gradeInput">
-                <option value="">선택</option>
-                <option value="1">1학년</option>
-                <option value="2">2학년</option>
-                <option value="3">3학년</option>
-                <option value="4">4학년</option>
-                <option value="5">5학년</option>
-                <option value="6">6학년</option>
-              </select>
-            </div>
-            <div>
-              <label for="classInput">반</label>
-              <input id="classInput" type="text" inputmode="numeric" placeholder="예: 1" />
-            </div>
-            <div class="form-full">
-              <label for="nameInput">이름</label>
-              <input id="nameInput" type="text" placeholder="예: 홍길동" />
-            </div>
-            <div class="form-full">
-              <button class="btn" id="addStudentBtn">등록하기</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-title-row">
-            <h2>최근 등록</h2>
-            <span class="small-info">최신 5명</span>
-          </div>
-          <div id="recentStudents"></div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-title-row">
-            <h2>데이터 백업</h2>
-            <span class="small-info">파일 교체 전 권장</span>
-          </div>
-          <div class="small-info" style="margin-bottom:10px;">폰에서 HTML 파일을 새로 받으면 기존 자동 저장값이 분리될 수 있어요. 중요한 명단은 백업 파일로 저장해두면 안전합니다.</div>
-          <div class="button-row">
-            <button class="btn secondary" id="exportDataBtn">백업 만들기</button>
-            <button class="btn light" id="importDataBtn">백업 불러오기</button>
-          </div>
-          <input id="importDataInput" type="file" accept="application/json,.json" style="display:none;" />
-        </div>
-      </section>
-
-      <section class="page" id="page-roster">
-        <div class="panel">
-          <div class="panel-title-row">
-            <h2>재적 명단</h2>
-            <span class="small-info">학년 → 반 순서</span>
-          </div>
-          <div id="rosterContainer"></div>
-        </div>
-      </section>
-
-      <section class="page" id="page-attendance">
-        <div class="panel">
-          <div class="panel-title-row">
-            <h2>출석 주차 설정</h2>
-          </div>
-          <div class="form-grid">
-            <div>
-              <label for="yearSelect">년도</label>
-              <select id="yearSelect"></select>
-            </div>
-            <div>
-              <label for="monthSelect">월</label>
-              <select id="monthSelect"></select>
-            </div>
-            <div class="form-full">
-              <label for="weekSelect">주차</label>
-              <select id="weekSelect">
-                <option value="1">1주차</option>
-                <option value="2">2주차</option>
-                <option value="3">3주차</option>
-                <option value="4">4주차</option>
-                <option value="5">5주차</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="summary-card">
-            <div class="summary-box">
-              <div class="summary-label">전체 출석</div>
-              <div class="summary-value" id="attendanceTotalText">0 / 0명</div>
-            </div>
-            <div class="summary-box light-box">
-              <div class="summary-label">현재 주차</div>
-              <div class="summary-value" id="currentWeekText">-</div>
-            </div>
-          </div>
-        </div>
-
-        <div id="attendanceContainer"></div>
-      </section>
-
-      <section class="page" id="page-history">
-        <div class="panel">
-          <div class="panel-title-row">
-            <h2>전체 출석 현황</h2>
-            <span class="small-info">저장된 주차별 기록</span>
-          </div>
-          <div id="historyContainer"></div>
-        </div>
-      </section>
-    </main>
+<div class="app">
+  <div class="head" data-tab="check">
+    <button class="week" data-act="openWeek" aria-label="주차 바꾸기"><span id="weekLabel"></span><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <h1 class="big"><span id="yes">0</span>명 <small id="ofAll"></small></h1>
+    <span class="track"><i id="yesBar" style="width:0"></i></span>
   </div>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-page="register"><span class="nav-icon">＋</span><span>등록</span></button>
-    <button class="nav-btn" data-page="roster"><span class="nav-icon">👥</span><span>재적 명단</span></button>
-    <button class="nav-btn" data-page="attendance"><span class="nav-icon">✓</span><span>출석 체크</span></button>
-    <button class="nav-btn" data-page="history"><span class="nav-icon">📋</span><span>출석 현황</span></button>
+  <div class="head" data-tab="roster" hidden>
+    <div class="title-row"><h1 class="title">명단 <small id="allCount"></small></h1><div class="seg" id="years" role="group" aria-label="연도"></div></div>
+    <div id="startBox"></div>
+    <div style="display:flex;align-items:center;gap:8px"><label class="search" style="flex:1;min-width:0"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input id="q" placeholder="이름 검색" aria-label="이름 검색" autocomplete="off" /></label><button class="add" id="addBtn" data-act="openReg"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>등록</button></div>
+  </div>
+  <div class="pills" id="pills"><i></i></div>
+  <div class="bar" data-tab="check"><span id="scope"></span><button class="switch" id="only" data-act="only">미출석만<i></i></button></div>
+  <div class="scroll" id="view-check" data-tab="check"></div>
+  <div class="scroll" id="view-history" data-tab="history" hidden></div>
+  <div class="scroll list" data-tab="roster" hidden>
+    <div id="view-roster"></div>
+    <div class="pair"><button data-act="export">백업 만들기</button><button data-act="import">백업 불러오기</button></div>
+    <div id="undoYear"></div>
+    <div class="note" id="hiddenNote"></div>
+    <input id="importInput" type="file" accept="application/json,.json" hidden />
+  </div>
+  <div class="flow" id="flow" hidden></div>
+  <div class="snack" id="snack" role="status" hidden><span></span><button data-act="undo">되돌리기</button></div>
+  <nav class="tabs">
+    <button data-act="tab" data-v="check"><svg width="25" height="25" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path class="tick" d="M8.3 12.3l2.6 2.6 4.8-5.3"/></svg>출석</button>
+    <button data-act="tab" data-v="history"><svg width="25" height="25" viewBox="0 0 24 24"><rect x="3.5" y="12" width="4" height="8" rx="1.2"/><rect x="10" y="4" width="4" height="16" rx="1.2"/><rect x="16.5" y="9" width="4" height="11" rx="1.2"/></svg>현황</button>
+    <button data-act="tab" data-v="roster"><svg width="25" height="25" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.4-4 3.300-6 7.500-6s7.100 2 7.500 6z"/></svg>명단</button>
   </nav>
+  <button class="dim" id="dim" data-act="close" aria-label="닫기" hidden></button>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></div>
+</div>
 
-  <div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+const STORAGE_KEY = 'mobile_attendance_app_v2';
+const LEGACY_STORAGE_KEY = 'mobile_attendance_app_v1';
+const FIREBASE_COLLECTION = 'sharedAttendance';
+const FIREBASE_DOC_ID = 'main';
+const firebaseConfig = {
+  apiKey: "AIzaSyA-AohiWs689VcRo8nHBWZwQyYsreqmJjw",
+  authDomain: "attendance-check-app-576d1.firebaseapp.com",
+  projectId: "attendance-check-app-576d1",
+  storageBucket: "attendance-check-app-576d1.firebasestorage.app",
+  messagingSenderId: "459241817469",
+  appId: "1:459241817469:web:55da900040d0ad442a7814"
+};
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+let storageWarningShown = false;
+let cloudReady = false;
+let cloudFailed = false;
+let applyingRemote = false;
+let cloudSaveTimer = null;
+let db = null;
+let state = loadState();
 
-  <script>
-    const STORAGE_KEY = 'mobile_attendance_app_v2';
-    const LEGACY_STORAGE_KEY = 'mobile_attendance_app_v1';
-    const FIREBASE_COLLECTION = 'sharedAttendance';
-    const FIREBASE_DOC_ID = 'main';
-    const firebaseConfig = {
-      apiKey: "AIzaSyA-AohiWs689VcRo8nHBWZwQyYsreqmJjw",
-      authDomain: "attendance-check-app-576d1.firebaseapp.com",
-      projectId: "attendance-check-app-576d1",
-      storageBucket: "attendance-check-app-576d1.firebasestorage.app",
-      messagingSenderId: "459241817469",
-      appId: "1:459241817469:web:55da900040d0ad442a7814"
-    };
+function emptyState() {
+  return { students: [], attendance: {} };
+}
 
-    let storageWarningShown = false;
-    let cloudReady = false;
-    let applyingRemote = false;
-    let cloudSaveTimer = null;
-    let db = null;
-    let state = loadState();
-    const foldedGrades = { roster: {}, attendance: {} };
+function cleanState(saved) {
+  return {
+    students: Array.isArray(saved && saved.students) ? saved.students : [],
+    attendance: saved && saved.attendance && typeof saved.attendance === 'object' ? saved.attendance : {}
+  };
+}
 
-    const pageMeta = {
-      register: ['등록', '학년, 반, 이름을 등록합니다.'],
-      roster: ['재적 명단', '전체 등록 인원을 학년과 반별로 확인합니다.'],
-      attendance: ['출석 체크', '년도, 월, 주차를 설정하고 이름을 눌러 출석 체크합니다.'],
-      history: ['출석 현황', '주차별 출석 기록을 모아봅니다.']
-    };
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (!raw) return emptyState();
+    return cleanState(JSON.parse(raw));
+  } catch (e) {
+    return emptyState();
+  }
+}
 
-    const el = (id) => document.getElementById(id);
-
-    function emptyState() {
-      return { students: [], attendance: {} };
+function saveState() {
+  try {
+    const data = JSON.stringify(state);
+    localStorage.setItem(STORAGE_KEY, data);
+    localStorage.setItem(LEGACY_STORAGE_KEY, data);
+  } catch (e) {
+    if (!storageWarningShown) {
+      storageWarningShown = true;
+      showToast('이 브라우저에서는 자동 저장이 제한될 수 있어요. 백업 파일을 만들어 주세요.');
     }
+    return false;
+  }
 
-    function cleanState(saved) {
-      return {
-        students: Array.isArray(saved && saved.students) ? saved.students : [],
-        attendance: saved && saved.attendance && typeof saved.attendance === 'object' ? saved.attendance : {}
-      };
-    }
+  if (cloudReady && !applyingRemote) {
+    scheduleCloudSave();
+  }
+  return true;
+}
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (!raw) return emptyState();
-        return cleanState(JSON.parse(raw));
-      } catch (e) {
-        return emptyState();
+function saveLocalOnly() {
+  try {
+    const data = JSON.stringify(state);
+    localStorage.setItem(STORAGE_KEY, data);
+    localStorage.setItem(LEGACY_STORAGE_KEY, data);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function getCloudDocRef() {
+  return db.collection(FIREBASE_COLLECTION).doc(FIREBASE_DOC_ID);
+}
+
+function scheduleCloudSave() {
+  if (!db) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(saveCloudNow, 350);
+}
+
+function saveCloudNow() {
+  if (!db || applyingRemote) return;
+  const payload = cleanState(state);
+  getCloudDocRef().set({
+    students: payload.students,
+    attendance: payload.attendance,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).catch(() => {
+    showToast('클라우드 저장에 실패했습니다. 인터넷 연결을 확인해 주세요.');
+  });
+}
+
+function initFirebaseCloud() {
+  if (!window.firebase) {
+    showToast('Firebase SDK를 불러오지 못했습니다. 로컬 저장으로만 작동합니다.');
+    return;
+  }
+
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+  } catch (e) {
+    showToast('Firebase 연결을 확인해 주세요.');
+    return;
+  }
+
+  const localBeforeCloud = cleanState(state);
+  getCloudDocRef().onSnapshot((doc) => {
+    applyingRemote = true;
+    try {
+      if (doc.exists) {
+        state = cleanState(doc.data());
+        saveLocalOnly();
+        renderAll();
+        if (!cloudReady) showToast('공유 출석부를 불러왔습니다.');
+      } else if (!cloudReady && (localBeforeCloud.students.length || Object.keys(localBeforeCloud.attendance).length)) {
+        state = localBeforeCloud;
+        saveCloudNow();
       }
+      cloudReady = true;
+    } finally {
+      applyingRemote = false;
     }
+  }, () => {
+    cloudFailed = true;
+    showToast('공유 출석부 연결에 실패했습니다.');
+  });
+}
 
-    function saveState() {
-      try {
-        const data = JSON.stringify(state);
-        localStorage.setItem(STORAGE_KEY, data);
-        localStorage.setItem(LEGACY_STORAGE_KEY, data);
-      } catch (e) {
-        if (!storageWarningShown) {
-          storageWarningShown = true;
-          showToast('이 브라우저에서는 자동 저장이 제한될 수 있어요. 백업 파일을 만들어 주세요.');
-        }
-        return false;
-      }
+const GRADES = ['1', '2', '3'];
+const BASE = 2026, GRAD = '졸업';
+const now = new Date();
+const ui = { tab: 'check', grade: '1', only: false, y: now.getFullYear(), m: now.getMonth() + 1, w: Math.min(5, Math.ceil(now.getDate() / 7)), hkey: null, open: '1', sheet: null, sy: 0, sm: 0, rg: '1', rc: 1, pid: null, sure: false, undo: null, ry: BASE, ryPicked: false, flow: null };
+const el = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
+const CHECK = '<svg width="15" height="15" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const keyOf = (y, m, w) => `${y}-${String(m).padStart(2, '0')}-W${w}`;
+const curKey = () => keyOf(ui.y, ui.m, ui.w);
+const parse = (k) => { const x = /^(\d{4})-(\d{2})-W(\d)$/.exec(k); return x && { y: +x[1], m: +x[2], w: +x[3] }; };
+const label = (k) => { const p = parse(k); return `${p.y}년 ${p.m}월 ${p.w}주차`; };
+const idsOf = (k) => new Set(state.attendance[k] || []);
+const byText = (a, b) => String(a).localeCompare(String(b), 'ko', { numeric: true });
+// 2026년 학년·반은 학생의 grade/className에, 그 다음 해부터는 years[연도]에 따로 보관한다.
+const setupYears = () => { const out = new Set(); state.students.forEach((s) => Object.keys(s.years || {}).forEach((y) => out.add(Number(y)))); return [...out].filter((y) => y > BASE).sort((a, b) => a - b); };
+const effYear = (y) => setupYears().filter((x) => x <= y).pop() || BASE;
+const placeAt = (s, e) => e === BASE ? { grade: String(s.grade), className: String(s.className) } : ((s.years || {})[e] || null);
+function roster(y) {
+  const e = effYear(y);
+  return state.students.map((s) => { const p = placeAt(s, e); return p && { id: s.id, name: s.name, grade: String(p.grade), className: String(p.className || '') }; })
+    .filter((s) => s && (GRADES.includes(s.grade) || s.grade === GRAD))
+    .sort((a, b) => byText(a.grade, b.grade) || byText(a.className, b.className) || byText(a.name, b.name));
+}
+const students = (y = ui.y) => roster(y).filter((s) => s.grade !== GRAD);
+const cn = (c) => c ? c + '반' : '반 미정';
+const nextYear = () => (setupYears().pop() || BASE) + 1;
+const canStart = () => nextYear() <= now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0);
+const inGrade = (list) => ui.grade ? list.filter((s) => String(s.grade) === ui.grade) : list;
+const count = (list, set) => list.filter((s) => set.has(s.id)).length;
+const recorded = () => { const memo = {}; return Object.keys(state.attendance).filter((k) => { const p = parse(k); return p && count(memo[p.y] = memo[p.y] || students(p.y), idsOf(k)); }).sort(); };
+function group(list) {
+  const out = new Map();
+  list.forEach((s) => { const k = s.grade + '|' + s.className; if (!out.has(k)) out.set(k, []); out.get(k).push(s); });
+  return [...out.values()];
+}
+function setHTML(node, html) { if (node._html !== html) { node.innerHTML = html; node._html = html; } }
 
-      if (cloudReady && !applyingRemote) {
-        scheduleCloudSave();
-      }
-      return true;
-    }
+function showToast(text, undo) {
+  ui.undo = undo || null;
+  const box = el('snack');
+  box.firstElementChild.textContent = text;
+  box.lastElementChild.hidden = !undo;
+  box.hidden = false;
+  clearTimeout(showToast.t);
+  showToast.t = setTimeout(() => { box.hidden = true; ui.undo = null; }, 4000);
+}
+function ready() {
+  if (cloudReady || !db || cloudFailed) return true;
+  showToast('출석부를 불러오는 중이에요. 잠시만요.');
+  return false;
+}
+function mark(key, ids, on) {
+  const set = idsOf(key);
+  ids.forEach((id) => on ? set.add(id) : set.delete(id));
+  state.attendance[key] = [...set];
+  saveState();
+  renderAll();
+}
 
-    function saveLocalOnly() {
-      try {
-        const data = JSON.stringify(state);
-        localStorage.setItem(STORAGE_KEY, data);
-        localStorage.setItem(LEGACY_STORAGE_KEY, data);
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
+function renderAll() {
+  if (!ui.ryPicked) ui.ry = effYear(now.getFullYear());
+  const all = students(), set = idsOf(curKey()), yes = count(all, set);
+  const made = ui.ry === BASE || setupYears().includes(ui.ry), withGrad = ui.tab === 'roster' && ui.ry > BASE && made;
+  if (ui.grade === GRAD && !withGrad) ui.grade = '';
+  const pillList = ['', ...GRADES, ...(withGrad ? [GRAD] : [])];
+  document.querySelectorAll('[data-tab]').forEach((n) => { n.hidden = n.dataset.tab !== ui.tab; });
+  document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === ui.tab));
+  const q = el('q').value.trim();
+  el('pills').hidden = ui.tab === 'history' || (ui.tab === 'roster' && (!!q || !made));
+  el('pills').style.setProperty('--n', pillList.length);
+  el('pills').querySelectorAll('button').forEach((b) => { b.hidden = !pillList.includes(b.dataset.v); });
+  el('pills').firstElementChild.style.transform = `translateX(${pillList.indexOf(ui.grade) * 100}%)`;
+  el('pills').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === ui.grade));
 
-    function getCloudDocRef() {
-      return db.collection(FIREBASE_COLLECTION).doc(FIREBASE_DOC_ID);
-    }
+  el('weekLabel').textContent = label(curKey());
+  el('yes').textContent = yes;
+  el('ofAll').textContent = `/ ${all.length}명 출석`;
+  el('yesBar').style.width = (all.length ? yes / all.length * 100 : 0) + '%';
+  const scoped = inGrade(all);
+  el('scope').textContent = `${ui.grade ? ui.grade + '학년' : '전체'} ${count(scoped, set)}/${scoped.length}명`;
+  el('only').setAttribute('aria-pressed', ui.only);
+  const cards = group(scoped).map((list) => {
+    const n = count(list, set), full = n === list.length;
+    const people = list.filter((s) => !ui.only || !set.has(s.id));
+    if (!people.length) return '';
+    const name = (ui.grade ? '' : list[0].grade + '학년 ') + cn(list[0].className);
+    return `<section class="cls"><div class="cls-head"><h2>${esc(name)} <span>${n}/${list.length}</span></h2><button data-act="all" data-g="${esc(list[0].grade)}" data-c="${esc(list[0].className)}">${full ? '모두 해제' : '모두 출석'}</button></div><div class="grid">${people.map((s) => `<button class="name" data-act="toggle" data-id="${esc(s.id)}" aria-pressed="${set.has(s.id)}">${set.has(s.id) ? CHECK : ''}<span>${esc(s.name)}</span></button>`).join('')}</div></section>`;
+  }).join('');
+  const none = !scoped.length ? '<div class="empty">등록된 이름이 없어요.<br>명단에서 먼저 등록해 주세요.</div>'
+    : '<div class="empty"><svg width="52" height="52" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.3l2.8 2.8L16 9.500"/></svg>모두 출석했어요</div>';
+  const late = ui.y > BASE && effYear(ui.y) !== ui.y ? `<div class="tip">${ui.y}년 반편성 전이라 ${effYear(ui.y)}년 반으로 보여요</div>` : '';
+  setHTML(el('view-check'), late + (cards || none));
 
-    function scheduleCloudSave() {
-      if (!db) return;
-      clearTimeout(cloudSaveTimer);
-      cloudSaveTimer = setTimeout(saveCloudNow, 350);
-    }
+  const top = canStart() ? nextYear() : nextYear() - 1, years = [];
+  for (let y = BASE; y <= top; y++) years.push(y);
+  setHTML(el('years'), years.map((y) => `<button data-act="ry" data-v="${y}" aria-pressed="${y === ui.ry}">${y}년</button>`).join(''));
+  el('years').hidden = years.length < 2;
+  setHTML(el('startBox'), canStart() ? `<button class="start" data-act="begin"><span><b>${top}년 반편성 ${readDraft(top) ? '이어서 하기' : '시작하기'}</b><span>${top - 1}년 명단과 반은 그대로 남아요</span></span><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>` : '');
+  const people = made ? roster(ui.ry) : [], active = people.filter((s) => s.grade !== GRAD);
+  el('allCount').textContent = active.length + '명';
+  el('addBtn').hidden = !made;
+  const found = q ? people.filter((s) => String(s.name).includes(q)) : ui.grade ? people.filter((s) => s.grade === ui.grade) : active;
+  const head = (s) => s.grade === GRAD ? `${ui.ry - 1}년 졸업` : `${esc(s.grade)}학년 ${esc(cn(s.className))}`;
+  setHTML(el('view-roster'), group(found).map((list) => `<section><h2>${head(list[0])} · ${list.length}명</h2>${list.map((s) => `<button class="row" data-act="person" data-id="${esc(s.id)}"><span>${esc(s.name)}</span><svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('')}</section>`).join('') || `<div class="empty">${!made ? ui.ry + '년 명단이 아직 없어요.<br>반편성을 하면 여기에 나와요.' : q ? '찾는 이름이 없어요' : '등록된 이름이 없어요'}</div>`);
+  const last = ui.ry > BASE && ui.ry === setupYears().pop(), used = last && Object.keys(state.attendance).some((k) => (parse(k) || {}).y === ui.ry && state.attendance[k].length);
+  setHTML(el('undoYear'), last ? `<div class="pair" style="padding-top:8px;grid-template-columns:1fr"><button data-act="editYear">${ui.ry}년 반편성 고치기</button></div>${used ? '' : `<button class="undo-year" data-act="resetYear">${ui.sure === 'year' ? '한 번 더 누르면 되돌려요' : ui.ry + '년 반편성 되돌리기'}</button>`}` : '');
+  const other = state.students.filter((s) => ['4', '5', '6'].includes(String(s.grade))).length;
+  el('hiddenNote').textContent = other ? `1~3학년이 아닌 ${other}명은 화면에서만 숨겼어요. 기록은 그대로 있어요.` : '';
+  renderHistory();
+}
 
-    function saveCloudNow() {
-      if (!db || applyingRemote) return;
-      const payload = cleanState(state);
-      getCloudDocRef().set({
-        students: payload.students,
-        attendance: payload.attendance,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }).catch(() => {
-        showToast('클라우드 저장에 실패했습니다. 인터넷 연결을 확인해 주세요.');
-      });
-    }
+function renderHistory() {
+  const view = el('view-history'), keys = recorded();
+  if (!keys.length) return setHTML(view, '<div class="empty">아직 출석 기록이 없어요</div>');
+  if (!keys.includes(ui.hkey)) ui.hkey = keys[keys.length - 1];
+  const memo = {}, of = (k) => { const y = parse(k).y; return memo[y] = memo[y] || students(y); };
+  const all = of(ui.hkey), max = Math.max(...keys.map((k) => of(k).length));
+  const at = keys.indexOf(ui.hkey), set = idsOf(ui.hkey), yes = count(all, set);
+  const diff = at ? yes - count(of(keys[at - 1]), idsOf(keys[at - 1])) : null;
+  const delta = diff === null ? `/ ${all.length}명 출석` : diff ? `직전 기록보다 ${Math.abs(diff)}명 ${diff > 0 ? '늘었어요' : '줄었어요'}` : '직전 기록과 같아요';
+  const bars = keys.map((k, i) => {
+    const p = parse(k), before = i && parse(keys[i - 1]), n = count(of(k), idsOf(k));
+    return `<button data-act="hist" data-v="${k}" aria-pressed="${k === ui.hkey}" aria-label="${label(k)} ${n}명"><span class="col">${n}<i style="height:${Math.round(n / max * 122)}px"></i></span><span class="w">${p.w}주</span><span class="m">${!before || before.m !== p.m || before.y !== p.y ? p.m + '월' : ''}</span></button>`;
+  }).join('');
+  const grades = GRADES.map((g) => {
+    const list = all.filter((s) => String(s.grade) === g), n = count(list, set), open = ui.open === g, gone = list.filter((s) => !set.has(s.id));
+    return `<div class="acc"><button data-act="acc" data-v="${g}" aria-expanded="${open}"><span>${g}학년</span><span class="track"><i style="width:${list.length ? n / list.length * 100 : 0}%"></i></span><span class="n">${n}/${list.length}</span><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>${open ? `<p>${!list.length ? '등록된 이름이 없어요' : gone.length ? '빠진 사람: ' + gone.map((s) => esc(s.name)).join(', ') : '모두 출석했어요'}</p>` : ''}</div>`;
+  }).join('');
+  const old = view.querySelector('.bars'), left = old && old.offsetWidth ? old.scrollLeft : null;
+  setHTML(view, `<div class="week" style="margin-top:20px">${label(ui.hkey)}</div><h1 class="big">${yes}명 <small>${delta}</small></h1><div class="bars">${bars}</div><h2 class="sec">학년별</h2>${grades}`);
+  const strip = view.querySelector('.bars');
+  strip.scrollLeft = left === null ? strip.scrollWidth : left;
+}
 
-    function initFirebaseCloud() {
-      if (!window.firebase) {
-        showToast('Firebase SDK를 불러오지 못했습니다. 로컬 저장으로만 작동합니다.');
-        return;
-      }
+function renderSheet() {
+  const box = el('sheet');
+  box.hidden = el('dim').hidden = !ui.sheet;
+  if (!ui.sheet) return;
+  let html = '<div class="grip"></div>';
+  if (ui.sheet === 'week') {
+    html += `<div class="month"><button data-act="month" data-v="-1" aria-label="이전 달"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>${ui.sy}년 ${ui.sm}월</h2><button data-act="month" data-v="1" aria-label="다음 달"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="opts" style="grid-template-columns:repeat(5,1fr)">${[1, 2, 3, 4, 5].map((w) => `<button data-act="week" data-v="${w}" aria-pressed="${keyOf(ui.sy, ui.sm, w) === curKey()}">${w}주</button>`).join('')}</div>`;
+  } else if (ui.sheet === 'reg') {
+    html += `<h2 style="margin-bottom:20px">${ui.ry > BASE ? ui.ry + '년 ' : ''}새 이름 등록</h2><span class="lab" style="margin-bottom:8px">학년</span><div class="opts" id="rGrades" style="grid-template-columns:repeat(3,1fr)">${GRADES.map((g) => `<button data-act="rg" data-v="${g}" aria-pressed="${g === ui.rg}">${g}학년</button>`).join('')}</div><div class="title-row" style="margin:18px 0"><span class="lab">반</span><div class="step"><button data-act="rc" data-v="-1" aria-label="반 하나 줄이기">−</button><span id="rClass">${ui.rc ? ui.rc + '반' : '미정'}</span><button data-act="rc" data-v="1" aria-label="반 하나 늘리기">+</button></div></div><label class="lab">이름<input id="rName" placeholder="홍길동" autocomplete="off" enterkeyhint="done" /></label><div class="msg" id="rMsg" role="status"></div><button class="cta off" id="rAdd" data-act="add">등록하기</button>`;
+  } else {
+    const s = roster(ui.ry).find((x) => x.id === ui.pid);
+    if (!s) { ui.sheet = null; return renderSheet(); }
+    const last = recorded().filter((k) => students(parse(k).y).some((x) => x.id === s.id)).slice(-8), on = last.map((k) => idsOf(k).has(s.id));
+    html += `<h2>${esc(s.name)}</h2><div style="margin-top:4px;font-size:15px;color:var(--sub)">${ui.ry}년 ${s.grade === GRAD ? GRAD : `${esc(s.grade)}학년 ${esc(cn(s.className))}`}${last.length ? ` · 최근 기록 ${last.length}번 중 ${on.filter(Boolean).length}번 출석` : ''}</div><div class="dots" aria-hidden="true">${on.map((v) => `<i class="${v ? 'on' : ''}"></i>`).join('')}</div><button class="cta ${ui.sure ? 'sure' : 'del'}" data-act="del">${onlyOut(s.id) ? (ui.sure ? '한 번 더 누르면 빼요' : ui.ry + '년 명단에서 빼기') : (ui.sure ? '모든 연도의 출석 기록까지 삭제하기' : '명단에서 삭제')}</button>`;
+  }
+  box.innerHTML = html;
+}
+// 다음 해 명단에서는 그 해에서만 빼고, 지난 기록은 남긴다. 그 해에만 있는 사람은 삭제한다.
+const onlyOut = (id) => ui.ry > BASE && !!state.students.find((x) => x.id === id && (GRADES.includes(String(x.grade)) || Object.keys(x.years || {}).some((y) => Number(y) !== ui.ry)));
+function openSheet(name) { ui.sheet = name; el('snack').hidden = true; renderSheet(); }
 
-      try {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.firestore();
-      } catch (e) {
-        showToast('Firebase 연결을 확인해 주세요.');
-        return;
-      }
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const newcomer = (y, name, grade, className) => ({ id: newId(), grade: String(y), className: '신입', name, createdAt: Date.now(), years: { [y]: { grade, className } } });
+function addStudent() {
+  const name = el('rName').value.trim(), msg = el('rMsg');
+  if (!name) { msg.textContent = '이름을 입력해 주세요'; return; }
+  if (!ready()) { msg.textContent = '출석부를 불러오는 중이에요. 잠시만요.'; return; }
+  const className = ui.rc ? String(ui.rc) : '', y = ui.ry;
+  if (roster(y).some((s) => s.grade === ui.rg && s.className === className && s.name === name)) { msg.textContent = '이미 등록된 이름이에요'; return; }
+  state.students.push(y === BASE ? { id: newId(), grade: ui.rg, className, name, createdAt: Date.now() } : newcomer(y, name, ui.rg, className));
+  saveState();
+  el('rName').value = '';
+  el('rAdd').className = 'cta off';
+  msg.textContent = `${ui.rg}학년 ${cn(className)} ${name} 등록했어요`;
+  renderAll();
+}
+function removeStudent() {
+  if (!ui.sure) { ui.sure = true; return renderSheet(); }
+  if (!ready()) return;
+  const s = state.students.find((x) => x.id === ui.pid);
+  if (onlyOut(s.id)) {
+    const y = ui.ry, old = s.years[y];
+    delete s.years[y];
+    saveState(); ui.sheet = null; renderSheet(); renderAll();
+    return showToast(`${s.name} ${y}년 명단에서 뺐어요`, () => { const x = state.students.find((v) => v.id === s.id); if (x) { x.years = { ...x.years, [y]: old }; saveState(); renderAll(); } });
+  }
+  const weeks = Object.keys(state.attendance).filter((k) => idsOf(k).has(s.id));
+  state.students = state.students.filter((x) => x.id !== s.id);
+  weeks.forEach((k) => { state.attendance[k] = state.attendance[k].filter((id) => id !== s.id); });
+  saveState();
+  ui.sheet = null; renderSheet(); renderAll();
+  showToast(`${s.name} 삭제했어요`, () => {
+    if (!state.students.some((x) => x.id === s.id)) state.students.push(s);
+    weeks.forEach((k) => { state.attendance[k] = [...idsOf(k).add(s.id)]; });
+    saveState(); renderAll();
+  });
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify({ students: state.students, attendance: state.attendance, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `attendance-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showToast('백업 파일을 만들었어요');
+}
+function importData(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const raw = JSON.parse(reader.result);
+      if (!raw || !Array.isArray(raw.students)) throw new Error('invalid');
+      const data = cleanState(raw);
+      if (!ready() || !confirm(`백업 파일의 ${data.students.length}명 명단과 출석 기록으로 모두 바꿀까요?`)) return;
+      state = data; saveState(); renderAll();
+      showToast('백업을 불러왔어요');
+    } catch (e) { showToast('백업 파일을 확인해 주세요'); }
+  };
+  reader.readAsText(file);
+}
 
-      const localBeforeCloud = cleanState(state);
-      getCloudDocRef().onSnapshot((doc) => {
-        applyingRemote = true;
-        try {
-          if (doc.exists) {
-            state = cleanState(doc.data());
-            saveLocalOnly();
-            renderAll();
-            if (!cloudReady) showToast('공유 출석부를 불러왔습니다.');
-          } else if (!cloudReady && (localBeforeCloud.students.length || Object.keys(localBeforeCloud.attendance).length)) {
-            state = localBeforeCloud;
-            saveCloudNow();
-          }
-          cloudReady = true;
-        } finally {
-          applyingRemote = false;
-        }
-      }, () => {
-        showToast('공유 출석부 연결에 실패했습니다.');
-      });
-    }
+const acts = {
+  tab: (b) => { ui.tab = b.dataset.v; ui.sure = false; el('snack').hidden = true; renderAll(); if (ui.tab === 'history') { const s = document.querySelector('.bars'); if (s) s.scrollLeft = s.scrollWidth; } },
+  grade: (b) => { ui.grade = b.dataset.v; renderAll(); },
+  only: () => { ui.only = !ui.only; renderAll(); },
+  toggle: (b) => {
+    if (!ready()) return;
+    const id = b.dataset.id, key = curKey(), on = !idsOf(key).has(id), s = state.students.find((x) => x.id === id);
+    mark(key, [id], on);
+    showToast(s.name + (on ? ' 출석했어요' : ' 출석을 취소했어요'), () => mark(key, [id], !on));
+  },
+  all: (b) => {
+    if (!ready()) return;
+    const key = curKey(), set = idsOf(key), list = students().filter((s) => String(s.grade) === b.dataset.g && String(s.className) === b.dataset.c);
+    const on = count(list, set) < list.length, ids = list.filter((s) => set.has(s.id) !== on).map((s) => s.id);
+    mark(key, ids, on);
+    showToast(`${b.dataset.g}학년 ${cn(b.dataset.c)} 모두 ${on ? '출석했어요' : '해제했어요'}`, () => mark(key, ids, !on));
+  },
+  undo: () => { const f = ui.undo; ui.undo = null; el('snack').hidden = true; if (f) f(); },
+  hist: (b) => { ui.hkey = b.dataset.v; renderAll(); },
+  acc: (b) => { ui.open = ui.open === b.dataset.v ? '' : b.dataset.v; renderAll(); },
+  openWeek: () => { ui.sy = ui.y; ui.sm = ui.m; openSheet('week'); },
+  month: (b) => { const n = ui.sy * 12 + ui.sm - 1 + Number(b.dataset.v); ui.sy = Math.floor(n / 12); ui.sm = n % 12 + 1; renderSheet(); },
+  week: (b) => { ui.y = ui.sy; ui.m = ui.sm; ui.w = Number(b.dataset.v); ui.sheet = null; renderSheet(); renderAll(); },
+  openReg: () => { ui.rg = GRADES.includes(ui.grade) ? ui.grade : '1'; ui.rc = Math.max(1, ui.rc); openSheet('reg'); },
+  rg: (b) => { ui.rg = b.dataset.v; el('rGrades').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); },
+  rc: (b) => { ui.rc = Math.max(ui.ry > BASE ? 0 : 1, ui.rc + Number(b.dataset.v)); el('rClass').textContent = ui.rc ? ui.rc + '반' : '미정'; },
+  add: addStudent,
+  person: (b) => { ui.pid = b.dataset.id; ui.sure = false; openSheet('person'); },
+  del: removeStudent,
+  close: () => { ui.sheet = null; renderSheet(); },
+  export: exportData,
+  import: () => el('importInput').click(),
+  ry: (b) => { ui.ry = Number(b.dataset.v); ui.ryPicked = true; ui.sure = false; renderAll(); },
+  begin: () => { if (ready()) openFlow(nextYear()); },
+  editYear: () => { if (ready()) openFlow(ui.ry); },
+  resetYear: () => {
+    if (!ready()) return;
+    if (ui.sure !== 'year') { ui.sure = 'year'; return renderAll(); }
+    if (!cloudReady) return showToast('공유 출석부에 연결되면 다시 눌러주세요');
+    const y = ui.ry; ui.sure = false;
+    if (y !== setupYears().pop()) return renderAll();
+    state.students.forEach((s) => { if (s.years) delete s.years[y]; });
+    state.students = state.students.filter((s) => !(String(s.grade) === String(y) && !Object.keys(s.years || {}).length));
+    dropDraft(); ui.ry = y - 1; ui.ryPicked = true; commitNow();
+    showToast(`${y}년 반편성을 되돌렸어요`);
+  },
+  fBack: () => { const f = ui.flow; if (f.step) { f.step--; renderFlow(); } else closeFlow(); },
+  fOpen: (b) => { ui.flow.open = ui.flow.open === b.dataset.v ? '' : b.dataset.v; renderFlow(true); },
+  fOut: (b) => { const o = ui.flow.out; if (o[b.dataset.id]) delete o[b.dataset.id]; else o[b.dataset.id] = true; renderFlow(true); },
+  fGrade: (b) => { ui.flow.g = b.dataset.v; ui.flow.sel = 1; renderFlow(); },
+  fClass: (b) => { ui.flow.sel = Number(b.dataset.v); renderFlow(true); },
+  fPlus: () => { const f = ui.flow; f.sel = ++f.cnt[f.g]; renderFlow(true); const c = document.querySelector('.chips'); c.scrollLeft = c.scrollWidth; },
+  fDrop: () => { const f = ui.flow; f.sel = --f.cnt[f.g]; renderFlow(true); },
+  fPut: (b) => { const f = ui.flow, id = b.dataset.id; if (f.cls[id] === f.sel) delete f.cls[id]; else f.cls[id] = f.sel; renderFlow(true); },
+  fFix: (b) => { ui.flow.step = 2; ui.flow.g = b.dataset.v; ui.flow.sel = 1; renderFlow(); },
+  fNext: () => { if (ui.flow.step < 3) { ui.flow.step++; renderFlow(); } else finishFlow(); }
+};
 
-    function showToast(message) {
-      const toast = el('toast');
-      toast.textContent = message;
-      toast.classList.add('show');
-      clearTimeout(showToast.timer);
-      showToast.timer = setTimeout(() => toast.classList.remove('show'), 1600);
-    }
+/* ---------- 새해 반편성 ---------- */
+const DRAFT_KEY = 'attendance_year_draft_v1';
+function readDraft(y) { try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY)); return d && d.y === y ? d : null; } catch (e) { return null; } }
+function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(ui.flow)); } catch (e) {} }
+function dropDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+function commitNow() { saveState(); if (cloudReady) { clearTimeout(cloudSaveTimer); saveCloudNow(); } renderAll(); }
+// 반편성 대상: 작년 1~3학년(from)과, 그 해에 새로 들어온 사람(extra)
+const fromPeople = (y) => students(y - 1);
+function extraPeople(y) { const from = new Set(fromPeople(y).map((s) => s.id)); return roster(y).filter((s) => setupYears().includes(y) && !from.has(s.id) && s.grade !== GRAD); }
+function openFlow(y) {
+  const made = setupYears().includes(y);
+  let f = readDraft(y);
+  if (!f) {
+    const extra = extraPeople(y), now27 = made ? roster(y) : [], cnt = {}, cls = {}, out = {};
+    GRADES.forEach((g) => { const base = made ? now27 : fromPeople(y); const list = [...new Set(base.filter((s) => s.grade === g && s.className).map((s) => s.className))]; cnt[g] = Math.max(1, made ? Math.max(0, ...list.map(Number).filter(Boolean)) : list.length); });
+    now27.forEach((s) => { if (Number(s.className)) cls[s.id] = Number(s.className); });
+    if (made) { const have = new Set(now27.map((s) => s.id)); fromPeople(y).forEach((s) => { if (!have.has(s.id)) out[s.id] = true; }); }
+    const first = extra.filter((s) => s.grade === '1');
+    f = { y, step: 0, open: '', out, text: first.map((s) => s.name).join('\n'), first: first.map((s) => ({ id: s.id, name: s.name })), cls, cnt, g: '1', sel: 1 };
+  }
+  ui.flow = f; el('snack').hidden = true; el('flow').hidden = false; renderFlow();
+}
+function closeFlow() { if (setupYears().includes(ui.flow.y)) dropDraft(); ui.flow = null; el('flow').hidden = true; renderAll(); }
+function freshPeople() {
+  const f = ui.flow, seen = {};
+  return f.text.split(/[\n,]+/).map((x) => x.trim()).filter(Boolean).map((name) => {
+    const n = seen[name] = (seen[name] || 0) + 1, old = f.first.filter((x) => x.name === name)[n - 1];
+    return { id: old ? old.id : `new:${name}:${n}`, isNew: !old, name, grade: '1', was: '' };
+  });
+}
+function flowPeople() {
+  const f = ui.flow, first = new Set(f.first.map((x) => x.id));
+  const up = fromPeople(f.y).filter((s) => !f.out[s.id]).map((s) => ({ id: s.id, name: s.name, grade: s.grade === '3' ? GRAD : String(Number(s.grade) + 1), was: `${String(f.y - 1).slice(2)}년 ${cn(s.className)}` }));
+  const extra = extraPeople(f.y).filter((s) => !first.has(s.id)).map((s) => ({ id: s.id, name: s.name, grade: s.grade, was: '' }));
+  return [...freshPeople(), ...extra, ...up];
+}
+function dupText() { const n = freshPeople().map((x) => x.name), d = [...new Set(n.filter((x, i) => n.indexOf(x) !== i))]; return d.length ? '같은 이름이 있어요: ' + d.join(', ') : ''; }
+const addLabel = (n) => n ? `새 1학년 ${n}명으로 다음` : '나중에 넣기';
+function renderFlow(keep) {
+  const f = ui.flow, box = el('flow'), body = box.querySelector('.f-body'), y0 = keep && body ? body.scrollTop : 0, chip = box.querySelector('.chips'), x0 = keep && chip ? chip.scrollLeft : 0;
+  saveDraft();
+  const people = flowPeople(), live = people.filter((s) => s.grade !== GRAD), left = live.filter((s) => !f.cls[s.id]).length;
+  const text = [['학년 올리기', '안 나오는 사람은 학년을 펼쳐 이름을 눌러 빼주세요.'], ['새 1학년 넣기', '한 줄에 한 명씩 적거나 붙여넣어 주세요.'], ['반 정하기', '반을 고르고, 들어갈 이름을 눌러주세요.'], [`${f.y}년 ${live.length}명`, `맞는지 확인해 주세요. ${f.y}년 1월 1주차부터 적용돼요.`]][f.step];
+  let html = '', cta = '다음';
+  if (f.step === 0) {
+    const from = fromPeople(f.y), outs = from.filter((s) => f.out[s.id]).length;
+    html = GRADES.map((g) => {
+      const list = from.filter((s) => s.grade === g), open = f.open === g;
+      return `<div class="move"><button data-act="fOpen" data-v="${g}" aria-expanded="${open}"><span class="from">${g}학년</span><svg width="20" height="20" viewBox="0 0 24 24" style="color:var(--blue)"><path d="M4 12h15M13 6l6 6-6 6"/></svg><span>${g === '3' ? GRAD : Number(g) + 1 + '학년'}</span><span class="n">${list.filter((s) => !f.out[s.id]).length}명</span><svg width="18" height="18" viewBox="0 0 24 24" style="color:var(--mute)"><path d="M6 9l6 6 6-6"/></svg></button>${open ? `<div class="grid">${list.map((s) => `<button class="tile ${f.out[s.id] ? 'out' : ''}" data-act="fOut" data-id="${esc(s.id)}" aria-pressed="${!!f.out[s.id]}">${esc(s.name)}</button>`).join('')}</div>` : ''}</div>`;
+    }).join('') + `<div class="note">${outs ? `${outs}명은 ${f.y}년 명단에서 빠져요. 지난 기록은 남아요.` : '마지막에 완료를 누르기 전까지는 명단이 바뀌지 않아요.'}</div>`;
+  } else if (f.step === 1) {
+    const n = freshPeople().length;
+    html = `<div style="height:100%;display:flex;flex-direction:column"><label for="fNames" class="lab" style="display:flex;justify-content:space-between;margin-bottom:8px"><span>새 1학년 이름</span><span id="fCount" style="color:var(--blue)">${n}명</span></label><textarea class="names" id="fNames" placeholder="홍길동&#10;김철수&#10;이영희">${esc(f.text)}</textarea><div class="msg" id="fDup" role="status" style="margin-bottom:0;color:#B45309">${esc(dupText())}</div></div>`;
+    cta = addLabel(n);
+  } else if (f.step === 2) {
+    const list = people.filter((s) => s.grade === f.g).sort((a, b) => byText(a.name, b.name)), inn = list.filter((s) => f.cls[s.id] === f.sel), rest = list.filter((s) => !f.cls[s.id]);
+    const tile = (s, on) => `<button class="tile ${on ? 'in' : ''}" data-act="fPut" data-id="${esc(s.id)}" aria-pressed="${on}">${esc(s.name)}${s.was ? `<small>${esc(s.was)}</small>` : ''}</button>`;
+    const chips = Array.from({ length: f.cnt[f.g] }, (_, i) => i + 1).map((c) => `<button data-act="fClass" data-v="${c}" aria-pressed="${c === f.sel}">${c}반<small>${list.filter((s) => f.cls[s.id] === c).length}명</small></button>`).join('');
+    html = `<div class="seg wide">${GRADES.map((g) => `<button data-act="fGrade" data-v="${g}" aria-pressed="${g === f.g}">${g}학년</button>`).join('')}</div><div class="chips">${chips}<button class="plus" data-act="fPlus" aria-label="반 추가"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="cls"><div class="cls-head"><h2>${f.g}학년 ${f.sel}반 <span>${inn.length}명</span></h2>${f.sel === f.cnt[f.g] && f.sel > 1 && !inn.length ? '<button data-act="fDrop">이 반 지우기</button>' : ''}</div>${inn.length ? `<div class="grid">${inn.map((s) => tile(s, true)).join('')}</div>` : '<div class="hint">아래에서 이름을 눌러 넣어주세요</div>'}</div>
+      <div class="cls"><div class="cls-head"><h2>반 미정 <span>${rest.length}명</span></h2></div>${rest.length ? `<div class="grid">${rest.map((s) => tile(s, false)).join('')}</div>` : `<div class="hint">${list.length ? '모두 반이 정해졌어요' : '이 학년에 아직 사람이 없어요'}</div>`}</div>`;
+    if (left) cta = `다음 (반 미정 ${left}명)`;
+  } else {
+    html = GRADES.map((g) => {
+      const list = live.filter((s) => s.grade === g), none = list.filter((s) => !f.cls[s.id]).length;
+      return `<div class="rev"><div><h2>${g}학년</h2><span>${list.length}명</span></div><div class="cells">${Array.from({ length: f.cnt[g] }, (_, i) => `<span><b>${i + 1}반</b> ${list.filter((s) => f.cls[s.id] === i + 1).length}명</span>`).join('')}</div>${none ? `<button class="warn" data-act="fFix" data-v="${g}"><span>반 미정 ${none}명</span><span>정하러 가기</span></button>` : ''}</div>`;
+    }).join('') + `<div class="rev" style="border:0"><div><h2>졸업</h2><span>${people.length - live.length}명</span></div></div><div class="pair" style="padding-top:0;grid-template-columns:1fr"><button data-act="export">지금 명단 백업 먼저 받기</button></div>`;
+    cta = `${f.y}년 반편성 완료`;
+  }
+  box.innerHTML = `<div class="f-head"><div class="f-nav"><button data-act="fBack" aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span>${f.y}년 반편성</span><span>${f.step + 1}/4</span></div><div class="f-bars" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="${i <= f.step ? 'on' : ''}"></i>`).join('')}</div><h1>${text[0]}</h1><p>${text[1]}</p></div><div class="f-body">${html}</div><div class="f-foot"><button class="cta go" id="fNext" data-act="fNext">${cta}</button></div>`;
+  box.querySelector('.f-body').scrollTop = y0;
+  if (box.querySelector('.chips')) box.querySelector('.chips').scrollLeft = x0;
+}
+function finishFlow() {
+  if (!ready()) return;
+  if (!cloudReady) return showToast('공유 출석부에 연결되면 다시 눌러주세요');
+  const f = ui.flow, y = f.y, people = flowPeople(), byId = new Map(state.students.map((s) => [s.id, s])), keep = new Set(people.map((s) => s.id));
+  fromPeople(y).forEach((s) => { const x = byId.get(s.id); if (f.out[s.id] && x.years) delete x.years[y]; });
+  f.first.filter((x) => !keep.has(x.id)).forEach((x) => {
+    const s = byId.get(x.id); if (!s) return;
+    if (s.years) delete s.years[y];
+    const used = Object.keys(state.attendance).some((k) => idsOf(k).has(s.id));
+    if (!used && !Object.keys(s.years || {}).length && !GRADES.includes(String(s.grade))) state.students = state.students.filter((v) => v.id !== s.id);
+  });
+  people.forEach((p) => {
+    const className = p.grade !== GRAD && f.cls[p.id] ? String(f.cls[p.id]) : '';
+    if (p.isNew) return state.students.push(newcomer(y, p.name, p.grade, className));
+    const s = byId.get(p.id); if (s) s.years = { ...(s.years || {}), [y]: { grade: p.grade, className } };
+  });
+  dropDraft();
+  ui.flow = null; el('flow').hidden = true; ui.ry = y; ui.ryPicked = true; ui.grade = '1'; ui.tab = 'roster'; el('q').value = '';
+  commitNow();
+  showToast(`${y}년 반편성을 저장했어요`);
+}
+el('pills').insertAdjacentHTML('beforeend', ['', ...GRADES, GRAD].map((g) => `<button data-act="grade" data-v="${g}">${g === GRAD ? g : g ? g + '학년' : '전체'}</button>`).join(''));
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) acts[b.dataset.act](b); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && ui.sheet) acts.close();
+  if (e.key === 'Enter' && !e.isComposing && e.target.id === 'rName') addStudent();
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'q') renderAll();
+  if (e.target.id === 'fNames') { ui.flow.text = e.target.value; saveDraft(); const n = freshPeople().length; el('fCount').textContent = n + '명'; el('fDup').textContent = dupText(); el('fNext').textContent = addLabel(n); }
+  if (e.target.id === 'rName') { el('rMsg').textContent = ''; el('rAdd').className = 'cta ' + (e.target.value.trim() ? 'go' : 'off'); }
+});
+el('importInput').addEventListener('change', (e) => { importData(e.target.files[0]); e.target.value = ''; });
 
-    function normalizeClass(value) {
-      return String(value || '').trim().replace(/반/g, '');
-    }
-
-    function attendanceKey() {
-      return `${el('yearSelect').value}-${String(el('monthSelect').value).padStart(2, '0')}-W${el('weekSelect').value}`;
-    }
-
-    function keyLabel(key) {
-      const match = key.match(/^(\d{4})-(\d{2})-W(\d)$/);
-      if (!match) return key;
-      return `${match[1]}년 ${Number(match[2])}월 ${match[3]}주차`;
-    }
-
-    function getCurrentAttendanceSet() {
-      const key = attendanceKey();
-      if (!state.attendance[key]) state.attendance[key] = [];
-      return new Set(state.attendance[key]);
-    }
-
-    function setCurrentAttendanceSet(set) {
-      state.attendance[attendanceKey()] = Array.from(set);
-      saveState();
-    }
-
-    function sortedStudents() {
-      return [...state.students].sort((a, b) => {
-        const gradeDiff = Number(a.grade) - Number(b.grade);
-        if (gradeDiff) return gradeDiff;
-        const classDiff = Number(a.className) - Number(b.className);
-        if (classDiff) return classDiff;
-        return a.name.localeCompare(b.name, 'ko');
-      });
-    }
-
-    function groupStudents(students) {
-      const grouped = {};
-      students.forEach((s) => {
-        if (!grouped[s.grade]) grouped[s.grade] = {};
-        if (!grouped[s.grade][s.className]) grouped[s.grade][s.className] = [];
-        grouped[s.grade][s.className].push(s);
-      });
-      return grouped;
-    }
-
-    function addStudent() {
-      const grade = el('gradeInput').value;
-      const className = normalizeClass(el('classInput').value);
-      const name = el('nameInput').value.trim();
-
-      if (!grade || !className || !name) {
-        showToast('학년, 반, 이름을 모두 입력해 주세요.');
-        return;
-      }
-
-      const exists = state.students.some((s) => s.grade === grade && s.className === className && s.name === name);
-      if (exists) {
-        showToast('이미 등록된 학생입니다.');
-        return;
-      }
-
-      state.students.push({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-        grade,
-        className,
-        name,
-        createdAt: Date.now()
-      });
-      saveState();
-      el('nameInput').value = '';
-      showToast('등록되었습니다.');
-      renderAll();
-    }
-
-    function deleteStudent(id) {
-      if (!confirm('해당 학생을 삭제할까요? 기존 출석 기록에서도 제외됩니다.')) return;
-      state.students = state.students.filter((s) => s.id !== id);
-      Object.keys(state.attendance).forEach((key) => {
-        state.attendance[key] = state.attendance[key].filter((studentId) => studentId !== id);
-      });
-      saveState();
-      renderAll();
-      showToast('삭제되었습니다.');
-    }
-
-    function renderRecent() {
-      const target = el('recentStudents');
-      const recent = [...state.students].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
-      if (!recent.length) {
-        target.innerHTML = '<div class="empty">아직 등록된 학생이 없습니다.</div>';
-        return;
-      }
-      target.innerHTML = '<div class="class-card"><div class="student-list">' + recent.map((s, idx) => `
-        <div class="student-row">
-          <div class="student-main">
-            <span class="index-pill">${idx + 1}</span>
-            <span class="student-name">${s.grade}학년 ${s.className}반 ${escapeHtml(s.name)}</span>
-          </div>
-          <button class="delete-btn" onclick="deleteStudent('${s.id}')">삭제</button>
-        </div>
-      `).join('') + '</div></div>';
-    }
-
-    function renderRoster() {
-      el('rosterContainer').innerHTML = renderGroupedCards(sortedStudents(), { mode: 'roster' });
-    }
-
-    function renderAttendance() {
-      const students = sortedStudents();
-      const present = getCurrentAttendanceSet();
-      const total = students.length;
-      const presentCount = students.filter((s) => present.has(s.id)).length;
-      el('attendanceTotalText').textContent = `${presentCount} / ${total}명`;
-      el('currentWeekText').textContent = `${el('monthSelect').value}월 ${el('weekSelect').value}주차`;
-      el('attendanceContainer').innerHTML = renderGroupedCards(students, { mode: 'attendance', present });
-    }
-
-    function renderGroupedCards(students, options) {
-      if (!students.length) return '<div class="empty">등록된 학생이 없습니다.<br>먼저 등록 메뉴에서 학생을 추가해 주세요.</div>';
-      const grouped = groupStudents(students);
-      const gradeKeys = Object.keys(grouped).sort((a, b) => Number(a) - Number(b));
-      const foldMode = options.mode === 'attendance' ? 'attendance' : 'roster';
-
-      return gradeKeys.map((grade) => {
-        const classKeys = Object.keys(grouped[grade]).sort((a, b) => Number(a) - Number(b));
-        const gradeStudents = classKeys.flatMap((className) => grouped[grade][className]);
-        const gradePresentCount = options.mode === 'attendance' ? gradeStudents.filter((s) => options.present.has(s.id)).length : 0;
-        const gradeSummary = options.mode === 'attendance'
-          ? `${gradeStudents.length}명 중 ${gradePresentCount}명 출석`
-          : `${gradeStudents.length}명`;
-        const isFolded = !!foldedGrades[foldMode][grade];
-        const gradeHeader = `
-          <button type="button" class="grade-divider grade-toggle" onclick="toggleGradeFold('${foldMode}', '${grade}')">
-            <span class="grade-info">
-              <span class="grade-title">${grade}학년</span>
-              <span class="grade-summary">${gradeSummary}</span>
-            </span>
-            <span class="grade-line" aria-hidden="true"></span>
-            <span class="grade-fold-text">${isFolded ? '펼치기' : '접기'}</span>
-          </button>
-        `;
-
-        if (isFolded) return gradeHeader;
-
-        const gradeHtml = classKeys.map((className) => {
-          const list = grouped[grade][className];
-          const presentCount = options.mode === 'attendance' ? list.filter((s) => options.present.has(s.id)).length : null;
-          const headCount = options.mode === 'attendance' ? `${list.length}명 중 ${presentCount}명 출석` : `${list.length}명`;
-          return `
-            <div class="class-card">
-              <div class="class-head">
-                <span>${grade}학년 ${className}반</span>
-                <span class="class-count">${headCount}</span>
-              </div>
-              <div class="student-list compact-list">
-                ${list.map((s) => {
-                  const isPresent = options.mode === 'attendance' && options.present.has(s.id);
-                  if (options.mode === 'attendance') {
-                    return `
-                      <span class="compact-person attendance-name ${isPresent ? 'present' : ''}" onclick="toggleAttendance('${s.id}')">${escapeHtml(s.name)}</span>
-                    `;
-                  }
-                  return `
-                    <span class="compact-person">
-                      <span>${escapeHtml(s.name)}</span>
-                      <button class="compact-delete" onclick="deleteStudent('${s.id}')" aria-label="삭제">×</button>
-                    </span>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
-        }).join('');
-        return `${gradeHeader}${gradeHtml}`;
-      }).join('');
-    }
-
-    function toggleGradeFold(mode, grade) {
-      if (!foldedGrades[mode]) foldedGrades[mode] = {};
-      foldedGrades[mode][grade] = !foldedGrades[mode][grade];
-      if (mode === 'attendance') renderAttendance();
-      else renderRoster();
-    }
-
-    function toggleAttendance(id) {
-      const set = getCurrentAttendanceSet();
-      if (set.has(id)) {
-        set.delete(id);
-        showToast('출석이 해제되었습니다.');
-      } else {
-        set.add(id);
-        showToast('출석 체크되었습니다.');
-      }
-      setCurrentAttendanceSet(set);
-      renderAttendance();
-      renderHistory();
-    }
-
-    function renderHistory() {
-      const target = el('historyContainer');
-      const keys = Object.keys(state.attendance).sort().reverse();
-      if (!keys.length) {
-        target.innerHTML = '<div class="empty">아직 저장된 출석 기록이 없습니다.<br>출석 체크 메뉴에서 이름을 눌러 기록을 남겨주세요.</div>';
-        return;
-      }
-      target.innerHTML = keys.map((key) => {
-        const registeredIds = new Set(state.students.map((s) => s.id));
-        const presentIds = (state.attendance[key] || []).filter((id) => registeredIds.has(id));
-        const total = state.students.length;
-        const presentCount = presentIds.length;
-        const presentSet = new Set(presentIds);
-        return `
-          <div class="history-item">
-            <div class="history-main">
-              <div>
-                <div class="history-title">${keyLabel(key)}</div>
-                <div class="history-sub">재적인원 ${total}명 / 출석인원 ${presentCount}명</div>
-              </div>
-              <button class="detail-btn" onclick="toggleHistoryDetail('${key}')">상세 보기</button>
-            </div>
-            <div class="history-detail" id="detail-${safeId(key)}">
-              ${renderGroupedCardsForHistory(sortedStudents(), presentSet)}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderGroupedCardsForHistory(students, presentSet) {
-      if (!students.length) return '<div class="empty">현재 재적 명단이 없습니다.</div>';
-      const grouped = groupStudents(students);
-      const gradeKeys = Object.keys(grouped).sort((a, b) => Number(a) - Number(b));
-      return gradeKeys.map((grade) => {
-        const classKeys = Object.keys(grouped[grade]).sort((a, b) => Number(a) - Number(b));
-        const classHtml = classKeys.map((className) => {
-          const list = grouped[grade][className];
-          const presentCount = list.filter((s) => presentSet.has(s.id)).length;
-          return `
-            <div class="class-card">
-              <div class="class-head">
-                <span>${grade}학년 ${className}반</span>
-                <span class="class-count">${list.length}명 중 ${presentCount}명 출석</span>
-              </div>
-              <div class="student-list compact-list">
-                ${list.map((s) => {
-                  const isPresent = presentSet.has(s.id);
-                  return `
-                    <span class="compact-person ${isPresent ? 'present' : ''}">${escapeHtml(s.name)}</span>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-          `;
-        }).join('');
-        return `<div class="grade-divider">${grade}학년</div>${classHtml}`;
-      }).join('');
-    }
-
-    function toggleHistoryDetail(key) {
-      const detail = el('detail-' + safeId(key));
-      if (detail) detail.classList.toggle('open');
-    }
-
-    function safeId(key) {
-      return key.replace(/[^a-zA-Z0-9]/g, '_');
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function exportData() {
-      saveState();
-      const data = JSON.stringify({ students: state.students, attendance: state.attendance, exportedAt: new Date().toISOString() }, null, 2);
-      const blob = new Blob([data], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const today = new Date().toISOString().slice(0, 10);
-      a.href = url;
-      a.download = `attendance-backup-${today}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('백업 파일을 만들었습니다.');
-    }
-
-    function importDataFromFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const imported = cleanState(JSON.parse(reader.result));
-          if (!Array.isArray(imported.students)) throw new Error('invalid');
-          state.students = imported.students;
-          state.attendance = imported.attendance;
-          saveState();
-          renderAll();
-          showToast('백업을 불러왔습니다.');
-        } catch (e) {
-          showToast('백업 파일을 확인해 주세요.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function renderHeader() {
-      el('headerTotal').textContent = `총 ${state.students.length}명`;
-    }
-
-    function renderAll() {
-      renderHeader();
-      renderRecent();
-      renderRoster();
-      renderAttendance();
-      renderHistory();
-    }
-
-    function switchPage(page) {
-      document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
-      el('page-' + page).classList.add('active');
-      document.querySelectorAll('.nav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.page === page));
-      el('pageTitle').textContent = pageMeta[page][0];
-      el('pageSubtitle').textContent = pageMeta[page][1];
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function initSelectors() {
-      const now = new Date();
-      const yearSelect = el('yearSelect');
-      const monthSelect = el('monthSelect');
-      for (let y = now.getFullYear() - 2; y <= now.getFullYear() + 2; y++) {
-        const option = document.createElement('option');
-        option.value = String(y);
-        option.textContent = `${y}년`;
-        if (y === now.getFullYear()) option.selected = true;
-        yearSelect.appendChild(option);
-      }
-      for (let m = 1; m <= 12; m++) {
-        const option = document.createElement('option');
-        option.value = String(m);
-        option.textContent = `${m}월`;
-        if (m === now.getMonth() + 1) option.selected = true;
-        monthSelect.appendChild(option);
-      }
-      const week = Math.min(5, Math.max(1, Math.ceil(now.getDate() / 7)));
-      el('weekSelect').value = String(week);
-    }
-
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-      btn.addEventListener('click', () => switchPage(btn.dataset.page));
-    });
-
-    el('addStudentBtn').addEventListener('click', addStudent);
-    el('nameInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') addStudent();
-    });
-    el('exportDataBtn').addEventListener('click', exportData);
-    el('importDataBtn').addEventListener('click', () => el('importDataInput').click());
-    el('importDataInput').addEventListener('change', (e) => importDataFromFile(e.target.files[0]));
-    ['yearSelect', 'monthSelect', 'weekSelect'].forEach((id) => {
-      el(id).addEventListener('change', () => {
-        renderAttendance();
-      });
-    });
-
-    initSelectors();
-    renderAll();
-    initFirebaseCloud();
-  </script>
+renderAll();
+initFirebaseCloud();
+</script>
 </body>
 </html>
