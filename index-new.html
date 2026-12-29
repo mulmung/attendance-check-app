@@ -82,6 +82,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .sheet h2{font-size:19px;letter-spacing:-.6px}
 .month{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.month h2{font-size:17px}.month button{width:44px;height:44px}
 .opts{display:grid;gap:8px}.opts button{height:52px;border-radius:14px;background:var(--fill);color:#374151;font-size:14px;font-weight:600}
+.opts small{display:block;margin-top:1px;font-size:12px;font-weight:500;color:var(--mute)}.opts [aria-pressed=true] small{color:#DBEAFE}
 .opts [aria-pressed=true]{background:var(--blue);color:#fff}
 .lab{display:block;font-size:13px;font-weight:600;color:var(--sub)}
 .step{display:flex;align-items:center;border-radius:12px;background:var(--fill)}.step button{width:48px;height:48px;font-size:19px}.step span{width:48px;text-align:center;font-size:15px;font-weight:600}
@@ -299,7 +300,10 @@ function initFirebaseCloud() {
 const GRADES = ['1', '2', '3'];
 const BASE = 2026, GRAD = '졸업';
 const now = new Date();
-const ui = { tab: 'check', grade: '1', only: false, y: now.getFullYear(), m: now.getMonth() + 1, w: Math.min(5, Math.ceil(now.getDate() / 7)), hkey: null, open: '1', sheet: null, sy: 0, sm: 0, rg: '1', rc: 1, pid: null, sure: false, undo: null, ry: BASE, ryPicked: false, yOpen: false, flow: null };
+// 주차는 그 달의 일요일 순서다. 일요일이 4번인 달은 4주차까지만 있다.
+const sundays = (y, m) => { const out = [], d = new Date(y, m - 1, 1); d.setDate(1 + (7 - d.getDay()) % 7); while (d.getMonth() === m - 1) { out.push(d.getDate()); d.setDate(d.getDate() + 7); } return out; };
+const lastSunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+const ui = { tab: 'check', grade: '1', only: false, y: lastSunday.getFullYear(), m: lastSunday.getMonth() + 1, w: Math.ceil(lastSunday.getDate() / 7), hkey: null, open: '1', sheet: null, sy: 0, sm: 0, rg: '1', rc: 1, pid: null, sure: false, undo: null, ry: BASE, ryPicked: false, yOpen: false, flow: null };
 const el = (id) => document.getElementById(id);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 const CHECK = '<svg width="15" height="15" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -438,7 +442,9 @@ function renderSheet() {
   if (!ui.sheet) return;
   let html = '<div class="grip"></div>';
   if (ui.sheet === 'week') {
-    html += `<div class="month"><button data-act="month" data-v="-1" aria-label="이전 달"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>${ui.sy}년 ${ui.sm}월</h2><button data-act="month" data-v="1" aria-label="다음 달"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="opts" style="grid-template-columns:repeat(5,1fr)">${[1, 2, 3, 4, 5].map((w) => `<button data-act="week" data-v="${w}" aria-pressed="${keyOf(ui.sy, ui.sm, w) === curKey()}">${w}주</button>`).join('')}</div>`;
+    // 없는 5주차에 이미 저장된 출석이 있으면 기록을 볼 수 있게 남겨 둔다.
+    const days = sundays(ui.sy, ui.sm), weeks = [1, 2, 3, 4, 5].filter((w) => w <= days.length || idsOf(keyOf(ui.sy, ui.sm, w)).size);
+    html += `<div class="month"><button data-act="month" data-v="-1" aria-label="이전 달"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>${ui.sy}년 ${ui.sm}월</h2><button data-act="month" data-v="1" aria-label="다음 달"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="opts" style="grid-template-columns:repeat(${weeks.length},1fr)">${weeks.map((w) => `<button data-act="week" data-v="${w}" aria-pressed="${keyOf(ui.sy, ui.sm, w) === curKey()}">${w}주${days[w - 1] ? `<small>${days[w - 1]}일</small>` : ''}</button>`).join('')}</div>`;
   } else if (ui.sheet === 'reg') {
     html += `<h2 style="margin-bottom:20px">${ui.ry > BASE ? ui.ry + '년 ' : ''}새 이름 등록</h2><span class="lab" style="margin-bottom:8px">학년</span><div class="opts" id="rGrades" style="grid-template-columns:repeat(3,1fr)">${GRADES.map((g) => `<button data-act="rg" data-v="${g}" aria-pressed="${g === ui.rg}">${g}학년</button>`).join('')}</div><div class="title-row" style="margin:18px 0"><span class="lab">반</span><div class="step"><button data-act="rc" data-v="-1" aria-label="반 하나 줄이기">−</button><span id="rClass">${ui.rc ? ui.rc + '반' : '미정'}</span><button data-act="rc" data-v="1" aria-label="반 하나 늘리기">+</button></div></div><label class="lab">이름<input id="rName" placeholder="홍길동" autocomplete="off" enterkeyhint="done" /></label><div class="msg" id="rMsg" role="status"></div><button class="cta off" id="rAdd" data-act="add">등록하기</button>`;
   } else {
