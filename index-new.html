@@ -319,7 +319,9 @@ function roster(y) {
     .filter((s) => s && (GRADES.includes(s.grade) || s.grade === GRAD))
     .sort((a, b) => byText(a.grade, b.grade) || byText(a.className, b.className) || byText(a.name, b.name));
 }
-const students = (y = ui.y) => roster(y).filter((s) => s.grade !== GRAD);
+const members = (y) => roster(y).filter((s) => s.grade !== GRAD);
+// 출석·현황에서는 반이 정해진 사람만 센다 (반 미정은 명단에만 보인다).
+const students = (y = ui.y) => members(y).filter((s) => s.className || effYear(y) === BASE);
 const cn = (c) => c ? c + '반' : '반 미정';
 const nextYear = () => (setupYears().pop() || BASE) + 1;
 const canStart = () => nextYear() <= now.getFullYear() + (now.getMonth() >= 10 ? 1 : 0);
@@ -384,7 +386,7 @@ function renderAll() {
     const name = (ui.grade ? '' : list[0].grade + '학년 ') + cn(list[0].className);
     return `<section class="cls"><div class="cls-head"><h2>${esc(name)} <span>${n}/${list.length}</span></h2><button data-act="all" data-g="${esc(list[0].grade)}" data-c="${esc(list[0].className)}">${full ? '모두 해제' : '모두 출석'}</button></div><div class="grid">${people.map((s) => `<button class="name" data-act="toggle" data-id="${esc(s.id)}" aria-pressed="${set.has(s.id)}">${set.has(s.id) ? CHECK : ''}<span>${esc(s.name)}</span></button>`).join('')}</div></section>`;
   }).join('');
-  const none = !scoped.length ? '<div class="empty">등록된 이름이 없어요.<br>명단에서 먼저 등록해 주세요.</div>'
+  const none = !scoped.length ? `<div class="empty">${effYear(ui.y) > BASE ? '반이 정해진 사람이 없어요.<br>명단에서 반을 먼저 정해주세요.' : '등록된 이름이 없어요.<br>명단에서 먼저 등록해 주세요.'}</div>`
     : '<div class="empty"><svg width="52" height="52" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8 12.3l2.8 2.8L16 9.500"/></svg>모두 출석했어요</div>';
   const late = ui.y > BASE && effYear(ui.y) !== ui.y ? `<div class="tip">${ui.y}년 반편성 전이라 ${effYear(ui.y)}년 반으로 보여요</div>` : '';
   setHTML(el('view-check'), late + (cards || none));
@@ -578,7 +580,7 @@ function saveDraft() { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(ui.f
 function dropDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 function commitNow() { saveState(); if (cloudReady) { clearTimeout(cloudSaveTimer); saveCloudNow(); } renderAll(); }
 // 반편성 대상: 작년 1~3학년(from)과, 그 해에 새로 들어온 사람(extra)
-const fromPeople = (y) => students(y - 1);
+const fromPeople = (y) => members(y - 1);
 function extraPeople(y) { const from = new Set(fromPeople(y).map((s) => s.id)); return roster(y).filter((s) => setupYears().includes(y) && !from.has(s.id) && s.grade !== GRAD); }
 function openFlow(y) {
   const made = setupYears().includes(y);
