@@ -101,6 +101,23 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .menu{position:absolute;top:50px;right:0;z-index:7;min-width:168px;max-height:276px;overflow-y:auto;padding:6px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--line),0 10px 28px rgba(17,24,39,.16)}
 .menu button{width:100%;height:44px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;text-align:left}
 .menu small{font-size:12px;color:var(--mute)}.menu svg{margin-left:auto;stroke-width:3}.menu [aria-pressed=true]{color:var(--blue);font-weight:600}
+.sheet h3{margin:0;font-size:15px}
+.p-now{margin-top:2px;font-size:13px;color:var(--sub)}
+.p-head{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.p-rate{margin-top:2px;display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--sub)}.p-rate b{font-size:32px;letter-spacing:-1.2px;line-height:1.2;color:var(--ink)}
+.weeks{margin-top:12px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+.weeks div{display:flex;flex-direction:column;gap:5px;text-align:center;font-size:12px;font-weight:500;color:var(--mute)}
+.weeks button,.weeks b{height:20px;border-radius:6px}.weeks button{border:1px solid #D1D5DB}
+.weeks .yes,.legend .yes{background:var(--blue);border-color:var(--blue)}.weeks .no,.legend .no{background:#D1D5DB}
+.weeks [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.legend{margin-top:10px;display:flex;gap:14px;font-size:12px;color:var(--sub)}.legend span{display:flex;align-items:center;gap:5px}.legend i{width:12px;height:12px;border-radius:4px;border:1px solid #D1D5DB}
+.sheet .p-line{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.tl{list-style:none;margin:12px 0 0;padding:0}.tl li{position:relative;padding:0 0 16px 26px}.tl li:last-child{padding-bottom:0}
+.tl li::before{content:'';position:absolute;left:0;top:4px;box-sizing:border-box;width:12px;height:12px;border-radius:6px;border:2px solid #9CA3AF;background:#fff}
+.tl li:first-child::before{border-color:var(--blue);background:var(--blue)}
+.tl li:not(:last-child)::after{content:'';position:absolute;left:5px;top:20px;bottom:0;width:2px;background:var(--line)}
+.tl b{display:block;font-size:14px;font-weight:600;line-height:20px}.tl span{font-size:13px;color:var(--sub)}
+.p-out{margin-top:12px;width:100%;height:44px;border-radius:14px;color:#B91C1C;font-size:13px;font-weight:600}.p-out.sure{background:#DC2626;color:#fff}
 .start{margin:16px 0 0;width:100%;min-height:68px;padding:10px 18px;border-radius:18px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:space-between;text-align:left}
 .start b{display:block;font-size:15px;letter-spacing:-.4px}.start span span{display:block;margin-top:3px;font-size:13px;color:#DBEAFE}
 .tip{margin-top:4px;padding:12px 14px;border-radius:14px;background:#FEF3C7;color:#78350F;font-size:13px;line-height:1.5}
@@ -303,7 +320,7 @@ const now = new Date();
 // 주차는 그 달의 일요일 순서다. 일요일이 4번인 달은 4주차까지만 있다.
 const sundays = (y, m) => { const out = [], d = new Date(y, m - 1, 1); d.setDate(1 + (7 - d.getDay()) % 7); while (d.getMonth() === m - 1) { out.push(d.getDate()); d.setDate(d.getDate() + 7); } return out; };
 const lastSunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
-const ui = { tab: 'check', grade: '1', only: false, y: lastSunday.getFullYear(), m: lastSunday.getMonth() + 1, w: Math.ceil(lastSunday.getDate() / 7), hkey: null, open: '1', sheet: null, sy: 0, sm: 0, rg: '1', rc: 1, pid: null, sure: false, undo: null, ry: BASE, ryPicked: false, yOpen: false, flow: null };
+const ui = { tab: 'check', grade: '1', only: false, y: lastSunday.getFullYear(), m: lastSunday.getMonth() + 1, w: Math.ceil(lastSunday.getDate() / 7), hkey: null, open: '1', sheet: null, sy: 0, sm: 0, rg: '1', rc: 1, pid: null, sure: false, undo: null, ry: BASE, ryPicked: false, yOpen: false, pYear: null, pOpen: false, pWeek: '', flow: null };
 const el = (id) => document.getElementById(id);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 const CHECK = '<svg width="15" height="15" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -450,13 +467,48 @@ function renderSheet() {
   } else {
     const s = roster(ui.ry).find((x) => x.id === ui.pid);
     if (!s) { ui.sheet = null; return renderSheet(); }
-    const last = recorded().filter((k) => students(parse(k).y).some((x) => x.id === s.id)).slice(-8), on = last.map((k) => idsOf(k).has(s.id));
-    html += `<h2>${esc(s.name)}</h2><div style="margin-top:4px;font-size:13px;color:var(--sub)">${ui.ry}년 ${s.grade === GRAD ? GRAD : `${esc(s.grade)}학년 ${esc(cn(s.className))}`}${last.length ? ` · 최근 기록 ${last.length}번 중 ${on.filter(Boolean).length}번 출석` : ''}</div><div class="dots" aria-hidden="true">${on.map((v) => `<i class="${v ? 'on' : ''}"></i>`).join('')}</div><button class="cta ${ui.sure ? 'sure' : 'del'}" data-act="del">${onlyOut(s.id) ? (ui.sure ? '한 번 더 누르면 빼요' : ui.ry + '년 명단에서 빼기') : (ui.sure ? '모든 연도의 출석 기록까지 삭제하기' : '명단에서 삭제')}</button>`;
+    html += personHTML(s);
   }
   box.innerHTML = html;
 }
 // 다음 해 명단에서는 그 해에서만 빼고, 지난 기록은 남긴다. 그 해에만 있는 사람은 삭제한다.
 const onlyOut = (id) => ui.ry > BASE && !!state.students.find((x) => x.id === id && (GRADES.includes(String(x.grade)) || Object.keys(x.years || {}).some((y) => Number(y) !== ui.ry)));
+// 이름을 눌렀을 때: 연도별 출석률(한 칸이 한 주)과 이력
+const dateText = (d) => `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`;
+function personHTML(s) {
+  const raw = state.students.find((x) => x.id === s.id), keys = recorded(), setup = setupYears(), nowY = now.getFullYear();
+  const made = new Date(raw.createdAt), start = raw.createdAt && !isNaN(made) ? new Date(made.getFullYear(), made.getMonth(), made.getDate()) : null;
+  const placed = (y) => members(y).find((x) => x.id === s.id);
+  const years = [...new Set([BASE, nowY, ...setup, ...keys.map((k) => parse(k).y)])].filter(placed).sort((x, y) => y - x);
+  const y = years.includes(ui.pYear) ? ui.pYear : years.find((v) => v <= nowY) || years[years.length - 1];
+  let rate = '';
+  if (y) {
+    const has = new Set(keys), noClass = effYear(y) > BASE && !placed(y).className;
+    let n = 0, yes = 0;
+    const cols = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
+      const days = sundays(y, m);
+      const cells = [1, 2, 3, 4, 5].filter((w) => w <= days.length || has.has(keyOf(y, m, w))).map((w) => {
+        const k = keyOf(y, m, w), on = idsOf(k).has(s.id), before = start && new Date(y, m - 1, days[w - 1] || 31) < start;
+        const st = on ? '출석' : has.has(k) && !before && !noClass ? '결석' : '기록 없음';
+        if (st !== '기록 없음') n++;
+        if (on) yes++;
+        const text = `${m}월 ${w}주차${days[w - 1] ? ` (${days[w - 1]}일)` : ''} ${before && !on ? '등록 전' : st}`;
+        return `<button class="${on ? 'yes' : st === '결석' ? 'no' : ''}" data-act="pWeek" data-v="${text}" aria-label="${text}" aria-pressed="${ui.pWeek === text}"></button>`;
+      });
+      return `<div>${cells.join('')}${cells.length < 5 ? '<b></b>' : ''}<span>${m}</span></div>`;
+    }).join('');
+    const menu = ui.pOpen ? `<div class="menu">${years.map((v) => `<button data-act="pYear" data-v="${v}" aria-pressed="${v === y}">${v}년${keys.some((k) => parse(k).y === v) ? '' : '<small>기록 전</small>'}${v === y ? CHECK : ''}</button>`).join('')}</div>` : '';
+    rate = `<div class="p-head"><h3>출석률</h3><div class="year" id="pYears"><button data-act="pMenu" aria-expanded="${ui.pOpen}" aria-label="연도 바꾸기, 지금 ${y}년">${y}년<svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>${menu}</div></div>`
+      + (n ? `<div class="p-rate"><b>${Math.round(yes / n * 100)}%</b><span role="status">${ui.pWeek || `${n}번 중 ${yes}번 출석`}</span></div><div class="weeks">${cols}</div><div class="legend"><span><i class="yes"></i>출석</span><span><i class="no"></i>결석</span><span><i></i>기록 없음</span></div>`
+        : `<div class="hint" style="margin-top:10px">아직 ${y}년 출석 기록이 없어요</div>`);
+  }
+  const events = [];
+  setup.slice().reverse().forEach((v) => { const p = placeAt(raw, v); if (p) events.push(p.grade === GRAD ? [GRAD, `${v - 1}년`] : [`${p.grade}학년 ${cn(p.className)}`, `${v}년 반편성`]); });
+  if (GRADES.includes(String(raw.grade))) events.push([`${raw.grade}학년 ${cn(raw.className)}`, `${BASE}년`]);
+  events.push(['처음 등록', start ? dateText(start) : '등록일 기록 없음']);
+  const drop = onlyOut(s.id) ? (ui.sure ? '한 번 더 누르면 빼요' : ui.ry + '년 명단에서 빼기') : (ui.sure ? '모든 연도의 출석 기록까지 삭제하기' : '명단에서 삭제');
+  return `<h2>${esc(s.name)}</h2><div class="p-now">${s.grade === GRAD ? GRAD : `${esc(s.grade)}학년 ${esc(cn(s.className))}`} · ${ui.ry}년</div>${rate}<h3 class="p-line">이력</h3><ol class="tl">${events.map((v) => `<li><b>${esc(v[0])}</b><span>${esc(v[1])}</span></li>`).join('')}</ol><button class="p-out ${ui.sure ? 'sure' : ''}" data-act="del">${drop}</button>`;
+}
 function openSheet(name) { ui.sheet = name; el('snack').hidden = true; renderSheet(); }
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -547,11 +599,14 @@ const acts = {
   rg: (b) => { ui.rg = b.dataset.v; el('rGrades').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); },
   rc: (b) => { ui.rc = Math.max(ui.ry > BASE ? 0 : 1, ui.rc + Number(b.dataset.v)); el('rClass').textContent = ui.rc ? ui.rc + '반' : '미정'; },
   add: addStudent,
-  person: (b) => { ui.pid = b.dataset.id; ui.sure = false; openSheet('person'); },
+  person: (b) => { ui.pid = b.dataset.id; ui.sure = false; ui.pYear = null; ui.pOpen = false; ui.pWeek = ''; openSheet('person'); },
   del: removeStudent,
   close: () => { ui.sheet = null; renderSheet(); },
   export: exportData,
   import: () => el('importInput').click(),
+  pMenu: () => { ui.pOpen = !ui.pOpen; renderSheet(); },
+  pYear: (b) => { ui.pYear = Number(b.dataset.v); ui.pOpen = false; ui.pWeek = ''; renderSheet(); },
+  pWeek: (b) => { ui.pWeek = ui.pWeek === b.dataset.v ? '' : b.dataset.v; renderSheet(); },
   yMenu: () => { ui.yOpen = !ui.yOpen; renderAll(); },
   ry: (b) => { ui.yOpen = false; ui.ry = Number(b.dataset.v); ui.ryPicked = true; ui.sure = false; renderAll(); },
   begin: () => { if (ready()) openFlow(nextYear()); },
@@ -674,10 +729,10 @@ function finishFlow() {
   showToast(`${y}년 반편성을 저장했어요`);
 }
 el('pills').insertAdjacentHTML('beforeend', ['', ...GRADES, GRAD].map((g) => `<button data-act="grade" data-v="${g}">${g === GRAD ? g : g ? g + '학년' : '전체'}</button>`).join(''));
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (ui.yOpen && !e.target.closest('#years')) return acts.yMenu(); if (b) acts[b.dataset.act](b); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (ui.yOpen && !e.target.closest('#years')) return acts.yMenu(); if (ui.sheet === 'person' && ui.pOpen && !e.target.closest('#pYears')) return acts.pMenu(); if (b) acts[b.dataset.act](b); });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && ui.yOpen) acts.yMenu();
-  if (e.key === 'Escape' && ui.sheet) acts.close();
+  if (e.key === 'Escape' && ui.sheet) (ui.sheet === 'person' && ui.pOpen ? acts.pMenu : acts.close)();
   if (e.key === 'Enter' && !e.isComposing && e.target.id === 'rName') addStudent();
 });
 document.addEventListener('input', (e) => {
